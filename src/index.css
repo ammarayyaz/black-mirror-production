@@ -1,0 +1,14 @@
+@import './styles/portfolio.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer utilities {
+  .hardware-accelerated {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    will-change: transform, opacity, filter;
+  }
+}
+
