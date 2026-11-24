@@ -112,32 +112,32 @@ export const AboutPhilosophySection: React.FC = () => {
       </div>
 
       {/* Core Services Breakdown */}
-      <div className="mt-16 pt-12 border-t border-white/10">
+      <div className="mt-16 pt-12 border-t border-[var(--border-subtle)]">
         <div className="mb-8">
-          <span className="text-xs font-semibold tracking-widest text-zinc-400 uppercase">Production Disciplines</span>
-          <h3 className="text-2xl sm:text-3xl font-display font-bold text-white mt-1">What We Engineer</h3>
+          <span className="text-xs font-semibold tracking-widest text-[var(--text-secondary)] uppercase">Production Disciplines</span>
+          <h3 className="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)] mt-1">What We Engineer</h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {SERVICES_LIST.map((srv) => (
             <div
               key={srv.id}
-              className="p-6 rounded-2xl bg-zinc-900/60 border border-white/10 hover:border-amber-500/50 hover:bg-zinc-900 transition-all duration-300 flex flex-col justify-between group"
+              className="discipline-card group"
             >
               <div>
-                <div className="flex items-center justify-between pb-4 border-b border-white/5 mb-4">
+                <div className="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)] mb-4">
                   <span className="text-xs font-mono font-bold text-amber-500">{srv.num}</span>
-                  <div className="p-2 rounded-lg bg-white/5 group-hover:bg-amber-500/10 transition-colors">
+                  <div className="p-2 rounded-lg bg-[var(--bg-frost)] group-hover:bg-amber-500/10 transition-colors">
                     {srv.icon}
                   </div>
                 </div>
-                <h4 className="text-lg font-bold text-white mb-2">{srv.title}</h4>
-                <p className="text-xs text-zinc-400 leading-relaxed mb-4">{srv.synopsis}</p>
+                <h4 className="discipline-card-title">{srv.title}</h4>
+                <p className="discipline-card-desc">{srv.synopsis}</p>
               </div>
 
-              <div className="pt-3 border-t border-white/5 space-y-1">
+              <div className="pt-3 border-t border-[var(--border-subtle)] space-y-1">
                 {srv.deliverables.map((del, idx) => (
-                  <div key={idx} className="flex items-center gap-2 text-[11px] text-zinc-400">
+                  <div key={idx} className="discipline-deliverable-item">
                     <span className="w-1 h-1 rounded-full bg-amber-500/60" />
                     <span>{del}</span>
                   </div>

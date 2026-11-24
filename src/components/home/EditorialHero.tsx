@@ -30,6 +30,24 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({
   const [progress, setProgress] = useState(0);
   const [timeText, setTimeText] = useState('00:00');
   const [audioBlocked, setAudioBlocked] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  // Fast, hardware-accelerated scroll detection for instant glass blur
+  useEffect(() => {
+    let ticking = false;
+    const handleScroll = () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          setIsScrolled(window.scrollY > 15);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   // Autoplay video with sound automatically on landing
   useEffect(() => {
@@ -195,13 +213,19 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({
         }}
       >
         {/* Inner Frame Header Bar */}
-        <header className="frame-header-bar">
+        <header className={`frame-header-bar ${isScrolled ? 'scrolled' : ''}`}>
           <div className="frame-header-left flex items-center gap-6">
             <a href="#heroFrame" className="frame-brand-link flex items-center gap-3">
               <img
-                src={isDark ? '/brand/logo-white.png' : '/brand/logo-black.png'}
+                src={
+                  isDark
+                    ? '/brand/logo-white.png'
+                    : isScrolled
+                    ? '/brand/logo-black.png'
+                    : '/brand/logo-white.png'
+                }
                 alt="Black Mirror Production"
-                className="h-7 w-auto object-contain"
+                className="h-7 w-auto object-contain transition-opacity duration-150"
               />
             </a>
             <nav className="frame-nav-menu">
@@ -336,12 +360,8 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({
 
         {/* Frame Bottom Bar */}
         <div className="frame-bottom-bar">
-          {/* Left: 3-line Editorial Paragraph */}
-          <div className="frame-bottom-left">
-            <p className="frame-bio-text">
-              Crafting bespoke digital video commercials, brand documentaries, and high-impact visual narratives with architectural light and rhythm.
-            </p>
-          </div>
+          {/* Left: Spacer to maintain 3-column grid alignment */}
+          <div className="frame-bottom-left" />
 
           {/* Center: Outlined Glassmorphic Button */}
           <div className="frame-bottom-center flex items-center gap-2.5">
