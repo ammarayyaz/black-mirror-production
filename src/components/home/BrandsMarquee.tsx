@@ -5,7 +5,7 @@ export const BrandsMarquee: React.FC = () => {
   return (
     <section id="brands" className="brands-marquee-section" aria-label="Brands worked with">
       <div className="brands-marquee-header">
-        <span className="brands-kicker">Selected Brands &amp; Commercial Collaborators</span>
+        <span className="brands-kicker">Selected Brands &amp; Collaborators</span>
       </div>
       <div className="brands-marquee-slider" aria-hidden="true">
         <div className="brands-marquee-track">
@@ -13,9 +13,17 @@ export const BrandsMarquee: React.FC = () => {
           {BRANDS_LIST.map((brand) => (
             <BrandMark key={`seq1-${brand.id}`} brand={brand} />
           ))}
-          {/* Sequence 2 for continuous seamless loop */}
+          {/* Sequence 2 */}
           {BRANDS_LIST.map((brand) => (
             <BrandMark key={`seq2-${brand.id}`} brand={brand} />
+          ))}
+          {/* Sequence 3 */}
+          {BRANDS_LIST.map((brand) => (
+            <BrandMark key={`seq3-${brand.id}`} brand={brand} />
+          ))}
+          {/* Sequence 4 */}
+          {BRANDS_LIST.map((brand) => (
+            <BrandMark key={`seq4-${brand.id}`} brand={brand} />
           ))}
         </div>
       </div>

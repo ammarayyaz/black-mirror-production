@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
-import { LeftNavbar } from './components/navigation/LeftNavbar';
 import { Footer } from './components/common/Footer';
 import { ScrollToTop } from './components/common/ScrollToTop';
 import { HomePage } from './pages/HomePage';
@@ -98,15 +97,6 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)] flex flex-col font-sans overflow-x-hidden w-full max-w-full">
-      {/* Minimal Left Dock Navigation Bar */}
-      <LeftNavbar
-        isMuted={isMuted}
-        onToggleSound={handleToggleSound}
-        isDark={isDark}
-        onToggleTheme={handleToggleTheme}
-        onOpenInquire={handleOpenInquire}
-      />
-
       {/* Main Dynamic Route Content */}
       <div className="flex-1 w-full">
         <Routes>
