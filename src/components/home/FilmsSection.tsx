@@ -4,96 +4,92 @@ interface FilmsSectionProps {
   onOpenReel?: (videoSrc?: string) => void;
 }
 
-interface ComingSoonCardItem {
+interface ProjectData {
   id: string;
-  category: 'documentary' | 'production' | 'explainer';
-  discipline: string;
+  category: 'commercial' | 'documentary' | 'production' | 'explainer';
+  index: string;
   client: string;
+  discipline: string;
   title: string;
-  tagline: string;
-  description: string;
-  image: string;
+  kicker: string;
   aspect: string;
   camera: string;
+  lens: string;
+  still: string;
+  videoSrc: string;
+  description: string;
 }
 
-const COMING_SOON_CARDS: ComingSoonCardItem[] = [
+const PROJECTS_DATA: ProjectData[] = [
   {
-    id: 'cs-doc-apex',
-    category: 'documentary',
-    discipline: 'Brand Documentary',
-    client: 'APEX DYNAMICS',
-    title: 'Apex Precision Engineering',
-    tagline: 'Aerospace Metallurgy & Automated CNC Suite',
-    description: 'An intimate, cinematic study of high-tolerance metallurgy and automated robotics detailing the craft of master machinists.',
-    image: '/media/project-still-4.jpg',
-    aspect: '2.39:1 Scope',
-    camera: 'RED V-Raptor 8K VV',
-  },
-  {
-    id: 'cs-doc-heritage',
-    category: 'documentary',
-    discipline: 'Brand Documentary',
-    client: 'FOUNDER CHRONICLE',
-    title: 'Heritage & Vision Atelier',
-    tagline: 'Legacy Leadership & Archival Retrospective',
-    description: 'Capturing decades of industrial innovation, generational leadership, and master craft through rare archival storytelling.',
-    image: '/media/project-still-2.jpg',
+    id: 'gvfh',
+    category: 'commercial',
+    index: '01 / 04',
+    client: 'GVFH ESTATES',
+    discipline: 'Commercial DVC',
+    title: 'Green View Farmhouse Luxury Estate',
+    kicker: 'Flagship Digital Video Commercial & Architectural Cinema',
     aspect: '16:9 / 4K DCI',
     camera: 'ARRI Alexa Mini LF',
+    lens: 'ARRI Master Anamorphic',
+    still: '/media/project-still-1.jpg',
+    videoSrc: '/media/GVFH - DVC.mp4',
+    description: 'Bespoke digital video commercial capturing the architectural expanse, luxury amenities, and serene lifestyle of Green View Farmhouse estates.',
   },
   {
-    id: 'cs-prod-kam',
+    id: 'master-suite',
+    category: 'documentary',
+    index: '02 / 04',
+    client: 'GVFH ESTATES',
+    discipline: 'Brand Documentary',
+    title: 'Master Bedroom Suite',
+    kicker: 'Luxury Interior Architecture & Ambient Hospitality Cinematography',
+    aspect: '16:9 / 4K DCI',
+    camera: 'ARRI Alexa Mini LF',
+    lens: 'ARRI Master Anamorphic',
+    still: '/media/project-still-4.jpg',
+    videoSrc: '/media/GVFH - DVC.mp4',
+    description: 'An intimate, cinematic study of architectural lighting, bespoke interior craft, and refined private estate living at Green View Farmhouse.',
+  },
+  {
+    id: 'poolside-living',
     category: 'production',
+    index: '03 / 04',
+    client: 'GVFH ESTATES',
     discipline: 'Production Documentary',
-    client: 'KAM GROUP & LOGISTICS',
-    title: 'Kam Industrial Dynamics',
-    tagline: 'Corporate Infrastructure & Logistics Chronicles',
-    description: 'A multi-facility industrial production documentary revealing automated logistics corridors, supply chain velocity, and workforce excellence.',
-    image: '/media/project-still-5.jpg',
+    title: 'Poolside Lifestyle & Resort Recreation',
+    kicker: 'Private Poolside Leisure & Summer Retreat Cinematography',
     aspect: '16:9 / 4K DCI',
     camera: 'Sony FX6 Cinema Line',
+    lens: 'Sigma Cine High-Speed Primes',
+    still: '/media/project-still-5.jpg',
+    videoSrc: '/media/GVFH - DVC.mp4',
+    description: 'High-energy commercial cinematography capturing refreshing poolside lifestyle, private resort recreation, and crystal-clear water leisure.',
   },
   {
-    id: 'cs-prod-terraform',
-    category: 'production',
-    discipline: 'Production Documentary',
-    client: 'TERRAFORM CORE',
-    title: 'Terraform Scale Infrastructure',
-    tagline: 'Heavy Industrial Fabrication & Assembly Suite',
-    description: 'Cinematic documentation of large-scale manufacturing plant floors, robotic welding arteries, and precision assembly lines.',
-    image: '/media/project-still-3.jpg',
-    aspect: '2.39:1 Scope',
-    camera: 'Phantom Flex4K High-Speed',
-  },
-  {
-    id: 'cs-exp-vanguard',
+    id: 'gvfh-identity',
     category: 'explainer',
+    index: '04 / 04',
+    client: 'GREEN VIEW FARMHOUSE',
     discipline: 'Explainer Film',
-    client: 'VANGUARD ATELIER',
-    title: 'Vanguard Next-Gen Robotics',
-    tagline: 'Autonomous Systems & LiDAR Telemetry',
-    description: 'Technical innovation rendered through fluid visual poetry. Explaining complex LiDAR sensors and spatial navigation algorithms for enterprise clients.',
-    image: '/media/project-still-6.jpg',
+    title: 'Green View Farmhouse Brand Identity',
+    kicker: 'Private Pool · Luxury Living · Green Spaces Brand Film',
     aspect: '16:9 / 4K DCI',
     camera: 'ARRI Alexa Mini LF',
-  },
-  {
-    id: 'cs-exp-spatial',
-    category: 'explainer',
-    discipline: 'Explainer Film',
-    client: 'AEROSPATIAL DYNAMICS',
-    title: 'Spatial Kinetic Architecture',
-    tagline: 'Acoustics & Structural Engineering Breakdown',
-    description: 'Translating complex architectural acoustic mechanics and dynamic airflow thermodynamics into compelling visual narratives.',
-    image: '/media/project-still-1.jpg',
-    aspect: '16:9 / 4K DCI',
-    camera: 'Sony FX9 Cine Line',
+    lens: 'Cooke Anamorphic /i',
+    still: '/media/project-still-6.jpg',
+    videoSrc: '/media/GVFH - DVC.mp4',
+    description: 'Official brand identity film celebrating Eden City Multan premier luxury retreat, verdant orchards, and generational family gathering grounds.',
   },
 ];
 
 export const FilmsSection: React.FC<FilmsSectionProps> = ({ onOpenReel }) => {
   const [filter, setFilter] = useState<'all' | 'commercial' | 'documentary' | 'production' | 'explainer'>('all');
+
+  const filteredProjects = PROJECTS_DATA.filter((p) => {
+    if (filter === 'all') return true;
+    return p.category === filter;
+  });
 
   const handlePlay = (videoSrc: string) => {
     if (onOpenReel) {
@@ -101,20 +97,8 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onOpenReel }) => {
     }
   };
 
-  // When 'all', display 1 representative card for each of the other 3 categories
-  // When a specific category is active, display all cards belonging to that category
-  const activeComingSoonCards = filter === 'all'
-    ? [COMING_SOON_CARDS[0], COMING_SOON_CARDS[2], COMING_SOON_CARDS[4]]
-    : COMING_SOON_CARDS.filter((c) => c.category === filter);
-
   const showFlagship = filter === 'all' || filter === 'commercial';
-  const showComingSoon = filter !== 'commercial' && activeComingSoonCards.length > 0;
-
-  const categoryTitles: Record<string, string> = {
-    documentary: 'Brand Documentary',
-    production: 'Production Documentary',
-    explainer: 'Explainer Films',
-  };
+  const showSecondary = filter === 'all' || filter !== 'commercial';
 
   return (
     <section className="section-block edge-to-edge-section unified-vertical-section" id="films">
@@ -126,6 +110,7 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onOpenReel }) => {
             <span className="section-kicker">Featured Commercial &amp; Brand Campaigns</span>
             <h2 className="section-title">Selected Works</h2>
           </div>
+          <span className="section-counter">02 / 04</span>
         </div>
 
         {/* Category Filter Navigation Bar */}
@@ -347,7 +332,7 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onOpenReel }) => {
               <button
                 type="button"
                 onClick={() => handlePlay('/media/GVFH - DVC.mp4')}
-                className="px-5 py-2.5 rounded-full bg-white text-black font-semibold tracking-wider text-xs uppercase hover:bg-zinc-200 transition-all flex items-center gap-2"
+                className="px-5 py-2.5 rounded-full bg-white text-black font-semibold tracking-wider text-xs uppercase hover:bg-zinc-200 transition-all flex items-center gap-2 cursor-pointer"
               >
                 <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                   <polygon points="5 3 19 12 5 21 5 3" />
@@ -358,68 +343,70 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onOpenReel }) => {
           </article>
         )}
 
-        {/* Category Cards Section - Beautiful Cards with "Coming Soon" */}
-        {showComingSoon && (
-          <div
-            className="category-upcoming-section"
-            style={{ marginTop: filter === 'all' ? '48px' : '0px' }}
-          >
-            <div className="category-upcoming-header">
-              <div>
-                <span className="section-kicker">
-                  {filter === 'all' ? 'Upcoming Studio Productions' : 'Production Category'}
-                </span>
-                <h3 className="category-upcoming-title">
-                  {filter === 'all' ? 'Categories in Production' : categoryTitles[filter] || 'Upcoming Productions'}
-                </h3>
-              </div>
-              <span className="category-upcoming-pill">Coming Soon</span>
-            </div>
-
-            <div
-              className={`coming-soon-grid ${
-                filter === 'all' ? 'cols-3' : activeComingSoonCards.length === 2 ? 'cols-2' : ''
-              }`}
-            >
-              {activeComingSoonCards.map((card) => (
-                <article key={card.id} className="coming-soon-card">
-                  {/* Cinema Media Frame */}
-                  <div className="coming-soon-media">
-                    <img
-                      src={card.image}
-                      alt={card.title}
-                      className="coming-soon-img"
-                    />
-                    <div className="coming-soon-scrim" />
-                    <div className="coming-soon-top-bar">
-                      <span className="coming-soon-badge">Coming Soon</span>
-                      <span className="coming-soon-category-pill">{card.discipline}</span>
-                    </div>
-                  </div>
-
-                  {/* Card Content Body */}
-                  <div className="coming-soon-body">
-                    <div>
-                      <span className="coming-soon-client-tag">{card.client}</span>
-                      <h4 className="coming-soon-title">{card.title}</h4>
-                      <p className="coming-soon-tagline">{card.tagline}</p>
-                      <p className="coming-soon-desc">{card.description}</p>
-                    </div>
-
-                    <div className="coming-soon-footer">
-                      <div className="flex items-center gap-2">
-                        <span>{card.camera}</span>
-                        <span>&middot;</span>
-                        <span>{card.aspect}</span>
+        {/* Secondary Works Showcase: Clean, Unobstructed Wide Cinema Row */}
+        {showSecondary &&
+          filteredProjects
+            .filter((p) => p.id !== 'gvfh')
+            .map((proj) => (
+              <article
+                key={proj.id}
+                className="vertical-showcase-row project-showcase-block"
+                style={{ marginTop: '28px' }}
+              >
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-6 sm:p-8">
+                  {/* Large 16:9 Cinema Video Container */}
+                  <div
+                    className="lg:col-span-8 relative group cursor-pointer overflow-hidden rounded-2xl"
+                    onClick={() => handlePlay(proj.videoSrc)}
+                  >
+                    <div className="aspect-video w-full bg-black/60 relative overflow-hidden">
+                      <img
+                        src={proj.still}
+                        alt={proj.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-95"
+                      />
+                      <div className="absolute inset-0 bg-black/25 flex items-center justify-center">
+                        <div className="showcase-play-bubble">
+                          <svg className="showcase-icon-play" fill="currentColor" viewBox="0 0 24 24">
+                            <polygon points="5 3 19 12 5 21 5 3" />
+                          </svg>
+                        </div>
                       </div>
-                      <span className="coming-soon-status">In Production</span>
                     </div>
                   </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        )}
+
+                  {/* Corrected & Refined Minimalist Project Info */}
+                  <div className="lg:col-span-4 space-y-3">
+                    <div className="flex items-center gap-3">
+                      <span className="showcase-index-pill">{proj.index}</span>
+                      <span className="verve-brand-badge">{proj.client}</span>
+                    </div>
+                    <h3 className="text-xl sm:text-2xl font-display font-bold text-white tracking-tight">
+                      {proj.title}
+                    </h3>
+                    <p className="text-xs text-zinc-300 font-medium">
+                      {proj.kicker}
+                    </p>
+                    <div className="pt-1 flex flex-wrap gap-2 text-[10px] text-zinc-400">
+                      <span className="px-2.5 py-1 rounded bg-white/5 border border-white/10">{proj.camera}</span>
+                      <span className="px-2.5 py-1 rounded bg-white/5 border border-white/10">{proj.aspect}</span>
+                    </div>
+                    <div className="pt-2">
+                      <button
+                        type="button"
+                        onClick={() => handlePlay(proj.videoSrc)}
+                        className="px-5 py-2.5 rounded-full bg-white text-black font-semibold tracking-wider text-xs uppercase hover:bg-zinc-200 transition-all inline-flex items-center gap-2 cursor-pointer"
+                      >
+                        <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                          <polygon points="5 3 19 12 5 21 5 3" />
+                        </svg>
+                        <span>Play Cinema Reel</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
       </div>
     </section>
   );
