@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Check, Clock, ShieldCheck, Aperture } from 'lucide-react';
+import { ArrowUpRight, Clock, ShieldCheck, Aperture } from 'lucide-react';
 import { SERVICES } from '../data/services';
 
 export const ServicesPage: React.FC = () => {
@@ -47,13 +47,10 @@ export const ServicesPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <div className="lg:col-span-5 space-y-4">
+            {/* Revision 04: "Standard deliverables included" removed from every service. */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-7 space-y-4">
                 <p className="subpage-body">{s.description}</p>
-                <div className="subpage-inset">
-                  <span className="subpage-eyebrow">Ideal for</span>
-                  <p className="subpage-body subpage-body--strong">{s.idealFor}</p>
-                </div>
                 {s.optics && (
                   <p className="subpage-meta">
                     <Aperture className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -62,18 +59,9 @@ export const ServicesPage: React.FC = () => {
                 )}
               </div>
 
-              <div className="lg:col-span-7 subpage-inset">
-                <span className="subpage-eyebrow block pb-3 mb-3 border-b border-[var(--border-subtle)]">
-                  Standard deliverables included
-                </span>
-                <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5">
-                  {s.deliverables.map((item) => (
-                    <li key={item} className="flex items-start gap-2.5 subpage-body subpage-body--strong">
-                      <Check className="w-4 h-4 shrink-0 mt-0.5 text-[var(--accent-blue)]" aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="lg:col-span-5 subpage-inset">
+                <span className="subpage-eyebrow">Ideal for</span>
+                <p className="subpage-body subpage-body--strong">{s.idealFor}</p>
               </div>
             </div>
           </article>

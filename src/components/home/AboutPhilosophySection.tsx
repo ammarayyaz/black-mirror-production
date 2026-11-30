@@ -5,7 +5,6 @@ interface ServiceItem {
   num: string;
   title: string;
   synopsis: string;
-  deliverables: string[];
 }
 
 // Plain-language summary of each service, written for clients rather than crew.
@@ -15,28 +14,24 @@ const SERVICES_LIST: ServiceItem[] = [
     num: '01',
     title: 'TV & Online Ads',
     synopsis: 'Short, eye-catching adverts for TV and social media that make people stop, watch and remember your brand.',
-    deliverables: ['Wide version for TV & YouTube', 'Vertical version for Reels & TikTok', 'Music and sound effects', 'Colour-corrected final video'],
   },
   {
     id: 'brand-doc',
     num: '02',
     title: 'Brand Story Films',
     synopsis: 'The story of your company on camera: how it started, what it stands for, and the people who run it.',
-    deliverables: ['Full-length story film', 'Short clips of your team', 'Old photos & footage restored', 'Original background music'],
   },
   {
     id: 'production-doc',
     num: '03',
     title: 'Behind-the-Scenes Films',
     synopsis: 'Show customers and investors how your products are made: your factory, your machines and your skilled people.',
-    deliverables: ['Factory walkthrough video', 'Portraits of your workers', 'Simple on-screen graphics', 'Version for investors & partners'],
   },
   {
     id: 'explainer',
     num: '04',
     title: 'Explainer Videos',
     synopsis: 'Simple videos that explain your product or service step by step, so anyone can understand it in a minute or two.',
-    deliverables: ['Animated graphics', "Voice-over in your customers' language", 'Moving on-screen text', 'Short clips for social media'],
   },
 ];
 
@@ -105,16 +100,6 @@ export const AboutPhilosophySection: React.FC = () => {
                 </div>
                 <h4 className="discipline-card-title">{srv.title}</h4>
                 <p className="discipline-card-desc">{srv.synopsis}</p>
-              </div>
-
-              <div className="pt-3 border-t border-[var(--border-subtle)] space-y-1">
-                <span className="discipline-includes">What's included</span>
-                {srv.deliverables.map((del) => (
-                  <div key={del} className="discipline-deliverable-item">
-                    <span className="w-1 h-1 rounded-full bg-amber-500/60" aria-hidden="true" />
-                    <span>{del}</span>
-                  </div>
-                ))}
               </div>
             </div>
           ))}
