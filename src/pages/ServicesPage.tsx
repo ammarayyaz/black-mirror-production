@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, Clock, ShieldCheck, Aperture } from 'lucide-react';
+import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { SERVICES } from '../data/services';
 
 export const ServicesPage: React.FC = () => {
@@ -32,10 +32,6 @@ export const ServicesPage: React.FC = () => {
                 <p className="subpage-eyebrow subpage-eyebrow--muted">{s.tagline}</p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
-                <span className="subpage-chip">
-                  <Clock className="w-3.5 h-3.5" aria-hidden="true" />
-                  {s.timeline}
-                </span>
                 <Link
                   to={`/contact?service=${encodeURIComponent(s.title)}`}
                   className="film-play-btn"
@@ -47,16 +43,10 @@ export const ServicesPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Revision 04: "Standard deliverables included" removed from every service. */}
+            {/* Revision 04: deliverables, equipment line and timeline removed from every service. */}
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <div className="lg:col-span-7 space-y-4">
+              <div className="lg:col-span-7">
                 <p className="subpage-body">{s.description}</p>
-                {s.optics && (
-                  <p className="subpage-meta">
-                    <Aperture className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                    <span>{s.optics}</span>
-                  </p>
-                )}
               </div>
 
               <div className="lg:col-span-5 subpage-inset">

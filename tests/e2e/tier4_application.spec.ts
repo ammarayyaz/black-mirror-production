@@ -82,7 +82,7 @@ test.describe('Tier 4: Real-World Client Workloads — Black Mirror Production',
     await expect(page).toHaveURL(/\/contact/);
 
     // Step 7: Complete Commission Inquiry
-    await expect(page.getByText('support@blackmirrorpro.com').first()).toBeVisible();
+    await expect(page.getByText('inquiries@blackmirrorpro.com').first()).toBeVisible();
     await page.locator('input[name="name"]').fill('Alexander Sterling');
     await page.locator('input[name="email"]').fill('alexander@sterlingestates.com');
     await page.locator('textarea[name="message"]').fill('Commissioning a flagship 4K commercial film for luxury resort development. Need multi-camera, drone cinematography, and social cuts.');
@@ -216,7 +216,7 @@ test.describe('Tier 4: Real-World Client Workloads — Black Mirror Production',
     await expect(page).toHaveURL(/\/contact/);
 
     // 2. Official support email visible
-    const supportEmail = page.getByText('support@blackmirrorpro.com').first();
+    const supportEmail = page.getByText('inquiries@blackmirrorpro.com').first();
     await expect(supportEmail).toBeVisible();
 
     // 3. Fill fast brief

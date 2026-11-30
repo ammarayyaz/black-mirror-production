@@ -112,7 +112,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onShowToast }) => {
               <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
               <div>
                 <p className="subpage-body subpage-body--strong">{STUDIO_INFO.location}</p>
-                <p className="subpage-body">Commercial Cinematography &amp; Digital Post</p>
               </div>
             </div>
           </div>

@@ -897,6 +897,35 @@ body.cinema-mode .exit-cinema-btn {
 [data-theme="light"] .logo-on-dark { display: none; }
 [data-theme="light"] .logo-on-light { display: block; }
 
+/* Revision 04: darker footer in both themes. Local tokens keep its text,
+   borders and links readable on the near-black band. */
+.site-footer,
+[data-theme="light"] .site-footer {
+  --bg-main: #0B0B0D;
+  --text-primary: #F4F4F5;
+  --text-secondary: #C9C9CF;
+  --text-muted: #8F8F97;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --accent-blue: #F59E0B;
+  background: #0B0B0D;
+  border-top-color: rgba(255, 255, 255, 0.06);
+  color: var(--text-secondary);
+}
+
+.site-footer p {
+  color: var(--text-secondary);
+}
+
+[data-theme="light"] .site-footer .logo-on-dark { display: block; }
+[data-theme="light"] .site-footer .logo-on-light { display: none; }
+
+/* The full-width contact video is the last block on the home page: no empty
+   band between it and the footer (page-container's bottom padding showed
+   through as a grey strip in light mode). */
+.page-container:has(> .contact-block:last-child) {
+  padding-bottom: 0;
+}
+
 @media (max-width: 900px) {
   .site-footer-inner {
     grid-template-columns: 1fr 1fr;

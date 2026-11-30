@@ -111,7 +111,7 @@ test.describe('Tier 3: Pairwise Cross-Feature Interactions — Black Mirror Prod
     await page.goto('/contact');
 
     // 1. Verify support email is visible
-    await expect(page.getByText('support@blackmirrorpro.com').first()).toBeVisible();
+    await expect(page.getByText('inquiries@blackmirrorpro.com').first()).toBeVisible();
 
     // 2. Fill form
     await page.locator('input[name="name"]').fill('Alexander Sterling');
@@ -134,7 +134,7 @@ test.describe('Tier 3: Pairwise Cross-Feature Interactions — Black Mirror Prod
     }
 
     // 5. Verify email support hook remains visible
-    await expect(page.getByText('support@blackmirrorpro.com').first()).toBeVisible();
+    await expect(page.getByText('inquiries@blackmirrorpro.com').first()).toBeVisible();
   });
 
   // =========================================================================

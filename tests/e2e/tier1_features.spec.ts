@@ -118,7 +118,7 @@ test.describe('Tier 1: Feature Coverage — Black Mirror Production', () => {
       await page.goto('/');
       await page.locator('header').getByRole('link', { name: /contact/i }).first().click();
       await expect(page).toHaveURL(/\/contact/);
-      await expect(page.getByText('support@blackmirrorpro.com').first()).toBeVisible();
+      await expect(page.getByText('inquiries@blackmirrorpro.com').first()).toBeVisible();
     });
 
     test('3.3: Return to home / updates URL and renders Hero view', async ({ page }) => {
@@ -493,10 +493,19 @@ test.describe('Tier 1: Feature Coverage — Black Mirror Production', () => {
       await expect(explainer).toBeVisible();
     });
 
-    test('11.5: Production deliverables and turnaround times are detailed per discipline', async ({ page }) => {
+    // Revision 04 removed deliverables, equipment and timelines from every
+    // discipline; each now shows its description, "Ideal for" and an Inquire link.
+    test('11.5: Each discipline shows who it is for and an Inquire link', async ({ page }) => {
       await page.goto('/services');
+      const cards = page.locator('article.subpage-card');
+      await expect(cards).toHaveCount(4);
+      for (let i = 0; i < 4; i++) {
+        const card = cards.nth(i);
+        await expect(card.getByText(/ideal for/i)).toBeVisible();
+        await expect(card.getByRole('link', { name: /inquire/i })).toBeVisible();
+      }
       const text = await page.locator('body').innerText();
-      expect(text).toMatch(/4k|prores|deliverables|turnaround|scope/i);
+      expect(text).not.toMatch(/deliverables included/i);
     });
   });
 
@@ -594,14 +603,14 @@ test.describe('Tier 1: Feature Coverage — Black Mirror Production', () => {
   // Feature 14: Contact Us Dedicated View & Validated Inquiry Form
   // =========================================================================
   test.describe('Feature 14: Contact Us Dedicated View & Form', () => {
-    test('14.1: Studio official email support@blackmirrorpro.com is prominently displayed', async ({ page }) => {
+    test('14.1: Studio official email inquiries@blackmirrorpro.com is prominently displayed', async ({ page }) => {
       await page.goto('/contact');
-      await expect(page.getByText('support@blackmirrorpro.com').first()).toBeVisible();
+      await expect(page.getByText('inquiries@blackmirrorpro.com').first()).toBeVisible();
     });
 
-    test('14.2: Mailto link for support@blackmirrorpro.com is clickable and correctly formatted', async ({ page }) => {
+    test('14.2: Mailto link for inquiries@blackmirrorpro.com is clickable and correctly formatted', async ({ page }) => {
       await page.goto('/contact');
-      const mailtoLink = page.locator('a[href="mailto:support@blackmirrorpro.com"]').first();
+      const mailtoLink = page.locator('a[href="mailto:inquiries@blackmirrorpro.com"]').first();
       await expect(mailtoLink).toBeVisible();
     });
 
@@ -662,9 +671,9 @@ test.describe('Tier 1: Feature Coverage — Black Mirror Production', () => {
       await expect(footer.getByRole('link', { name: /contact/i }).first()).toBeVisible();
     });
 
-    test('15.5: Footer includes direct mailto hook to support@blackmirrorpro.com', async ({ page }) => {
+    test('15.5: Footer includes direct mailto hook to inquiries@blackmirrorpro.com', async ({ page }) => {
       await page.goto('/');
-      const footerMailto = page.locator('footer a[href="mailto:support@blackmirrorpro.com"]').first();
+      const footerMailto = page.locator('footer a[href="mailto:inquiries@blackmirrorpro.com"]').first();
       await expect(footerMailto).toBeVisible();
     });
   });

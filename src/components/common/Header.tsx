@@ -229,10 +229,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenReel }) => {
               <div className="text-[11px] font-normal text-zinc-400 space-y-1">
                 <p className="text-zinc-500 uppercase tracking-wider text-[10px]">Direct Inquiries:</p>
                 <a
-                  href="mailto:support@blackmirrorpro.com"
+                  href="mailto:inquiries@blackmirrorpro.com"
                   className="text-zinc-300 hover:text-white transition-colors block font-medium"
                 >
-                  support@blackmirrorpro.com
+                  inquiries@blackmirrorpro.com
                 </a>
               </div>
             </div>

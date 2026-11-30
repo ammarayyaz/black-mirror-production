@@ -5,7 +5,7 @@ export const STUDIO_INFO: StudioInfo = {
   name: 'Black Mirror Production',
   tagline: 'Digital Video Commercials & Brand Cinema',
   location: 'Multan, Pakistan',
-  email: 'support@blackmirrorpro.com',
+  email: 'inquiries@blackmirrorpro.com',
   hours: 'Monday – Saturday: 09:00 – 19:00 (UTC+5)',
   standards: [
     'ARRI & RED 8K SENSORS',

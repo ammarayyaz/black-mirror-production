@@ -64,14 +64,6 @@ export const AboutPhilosophySection: React.FC = () => {
           <p className="editorial-body">
             From the expansive grounds of <strong>Green View Farmhouse</strong> to industrial automation facilities and high-fashion editorial releases, we oversee the full filmmaking arc: creative development, principal photography, DaVinci Resolve color mastering, and broadcast delivery.
           </p>
-
-          <div className="academic-strip academic-strip--single">
-            <div className="academic-item">
-              <span className="academic-tag">STUDIO ORIGIN</span>
-              <span className="academic-degree">Multan &middot; Worldwide Production</span>
-              <span className="academic-school">Broadcast Master Suites &middot; DVC Specialists</span>
-            </div>
-          </div>
         </div>
 
         <div className="about-metrics-col">
