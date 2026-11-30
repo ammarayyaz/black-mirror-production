@@ -1718,22 +1718,18 @@ textarea.subpage-input {
   transform: scale(1.08);
 }
 
-/* While playing: the pause button fades away, back on hover / focus */
+/* While playing the centre button is hidden on every device; tapping / clicking
+   the video pauses it and the play button returns. Keyboard focus still shows it. */
 .studio-reel.is-playing .studio-reel-play {
   opacity: 0;
-  background: rgba(10, 10, 12, 0.55);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  box-shadow: none;
+  pointer-events: none;
+  transform: scale(0.9);
 }
 
-.studio-reel.is-playing:hover .studio-reel-play,
 .studio-reel.is-playing .studio-reel-play:focus-visible {
   opacity: 1;
-}
-
-@media (hover: none) {
-  .studio-reel.is-playing .studio-reel-play { opacity: 0.85; }
+  pointer-events: auto;
+  transform: none;
 }
 
 .studio-reel-mute {
