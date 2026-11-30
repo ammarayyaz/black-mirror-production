@@ -1,4 +1,5 @@
 import React from 'react';
+import { useDialog } from '../../lib/useDialog';
 
 interface LightboxModalProps {
   isOpen: boolean;
@@ -10,29 +11,37 @@ interface LightboxModalProps {
 export const LightboxModal: React.FC<LightboxModalProps> = ({
   isOpen,
   videoSrc,
-  caption = 'Black Mirror Production &middot; Master Showreel',
+  caption = 'Black Mirror Production · Master Showreel',
   onClose,
 }) => {
+  const dialogRef = useDialog<HTMLDivElement>(isOpen);
+
   if (!isOpen) return null;
 
   return (
     <div
       className="lightbox-backdrop open video-modal"
       id="lightboxModal"
-      aria-modal="true"
-      role="dialog"
-      data-video-modal="true"
       onClick={onClose}
+      data-video-modal="true"
     >
-      <div className="lightbox-container" onClick={(e) => e.stopPropagation()}>
+      <div
+        ref={dialogRef}
+        className="lightbox-container"
+        role="dialog"
+        aria-modal="true"
+        aria-label={caption}
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
           type="button"
           className="lightbox-close-btn"
           id="lightboxClose"
-          aria-label="Close preview"
+          aria-label="Close film"
           onClick={onClose}
+          data-autofocus
         >
-          <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+          <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
             <line x1="18" x2="6" y1="6" y2="18" />
             <line x1="6" x2="18" y1="6" y2="18" />
           </svg>
@@ -52,6 +61,7 @@ export const LightboxModal: React.FC<LightboxModalProps> = ({
 
         <div className="lightbox-caption" id="lightboxCaption">
           <span className="font-semibold text-white uppercase tracking-wider text-xs">{caption}</span>
+          <span className="lightbox-hint">Esc to close</span>
         </div>
       </div>
     </div>

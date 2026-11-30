@@ -1,65 +1,64 @@
 import React from 'react';
-import { Film, Video, Briefcase, PlayCircle } from 'lucide-react';
 
 interface ServiceItem {
   id: string;
   num: string;
   title: string;
-  icon: React.ReactNode;
   synopsis: string;
   deliverables: string[];
 }
 
+// Plain-language summary of each service, written for clients rather than crew.
 const SERVICES_LIST: ServiceItem[] = [
   {
     id: 'dvc',
     num: '01',
-    title: 'DVC Commercials',
-    icon: <Film className="w-5 h-5 text-amber-500" />,
-    synopsis: 'Flagship television and digital video commercials designed to captivate audiences, commanding premium brand authority with cinematic grandeur.',
-    deliverables: ['16:9 4K DCI Television Cut', '9:16 Vertical Social Cut', 'High-Impact Sound Design', 'Color Master for Broadcast'],
+    title: 'TV & Online Ads',
+    synopsis: 'Short, eye-catching adverts for TV and social media that make people stop, watch and remember your brand.',
+    deliverables: ['Wide version for TV & YouTube', 'Vertical version for Reels & TikTok', 'Music and sound effects', 'Colour-corrected final video'],
   },
   {
     id: 'brand-doc',
     num: '02',
-    title: 'Brand Documentary',
-    icon: <Briefcase className="w-5 h-5 text-amber-500" />,
-    synopsis: 'Deep-dive corporate storytelling that captures founding origins, core values, and executive leadership through intimate cinematic portraiture.',
-    deliverables: ['Long-Form Director Cut', 'Executive Spotlight Edits', 'Historical Archive Restoration', 'Bespoke Musical Score'],
+    title: 'Brand Story Films',
+    synopsis: 'The story of your company on camera: how it started, what it stands for, and the people who run it.',
+    deliverables: ['Full-length story film', 'Short clips of your team', 'Old photos & footage restored', 'Original background music'],
   },
   {
     id: 'production-doc',
     num: '03',
-    title: 'Production Documentary',
-    icon: <Video className="w-5 h-5 text-amber-500" />,
-    synopsis: 'Industrial and factory chronicles capturing advanced robotics, precision metallurgy, automated logistics, and authentic human craftsmanship.',
-    deliverables: ['Factory Corridors Reel', 'Worker Craft Portraits', 'Industrial Telemetry Visuals', 'Investor Relations Master'],
+    title: 'Behind-the-Scenes Films',
+    synopsis: 'Show customers and investors how your products are made: your factory, your machines and your skilled people.',
+    deliverables: ['Factory walkthrough video', 'Portraits of your workers', 'Simple on-screen graphics', 'Version for investors & partners'],
   },
   {
     id: 'explainer',
     num: '04',
     title: 'Explainer Videos',
-    icon: <PlayCircle className="w-5 h-5 text-amber-500" />,
-    synopsis: 'Crystal-clear technical breakdown films that distill complex technologies, enterprise platforms, and industrial architectures into intuitive visual clarity.',
-    deliverables: ['3D Motion Graphics Overlay', 'Voiceover in Native Dialects', 'Kinetic Typography', 'Social Micro-Cuts'],
+    synopsis: 'Simple videos that explain your product or service step by step, so anyone can understand it in a minute or two.',
+    deliverables: ['Animated graphics', "Voice-over in your customers' language", 'Moving on-screen text', 'Short clips for social media'],
   },
+];
+
+// Easy-to-understand facts about the studio (replaces technical stats).
+const STUDIO_FACTS = [
+  { tag: 'Where we are', title: 'Multan, Pakistan', desc: 'We film across Pakistan and travel abroad for projects when needed.' },
+  { tag: 'What we make', title: 'Ads & brand films', desc: 'TV commercials, social media videos, company stories and explainer videos.' },
+  { tag: 'How we work', title: 'One team, start to finish', desc: 'Idea, script, filming, editing and colour are all handled by us, so you deal with one team.' },
+  { tag: 'What you get', title: 'Ready-to-post videos', desc: 'Final videos prepared for TV, YouTube, Instagram and Facebook, in the sizes each one needs.' },
 ];
 
 export const AboutPhilosophySection: React.FC = () => {
   return (
-    <section className="section-block cine-panel" id="about">
+    <section className="section-block cine-panel" id="about" aria-labelledby="about-title">
       <div className="section-header-row">
         <div>
-          <span className="section-kicker">PROFILE / DISCIPLINE</span>
-          <h2 className="section-title">Background &amp; Philosophy</h2>
-        </div>
-        <div className="header-meta-badge">
-          <span className="section-counter">03 / 04</span>
+          <span className="section-kicker">About the Studio</span>
+          <h2 className="section-title" id="about-title">Background &amp; Philosophy</h2>
         </div>
       </div>
 
       <div className="about-editorial-grid">
-        {/* Narrative Column */}
         <div className="about-narrative-col">
           <p className="editorial-lead">
             Black Mirror Production is a commercial cinematography studio based in Multan, Pakistan, producing television commercials, brand documentaries, and high-impact digital films for visionary enterprises.
@@ -71,74 +70,48 @@ export const AboutPhilosophySection: React.FC = () => {
             From the expansive grounds of <strong>Green View Farmhouse</strong> to industrial automation facilities and high-fashion editorial releases, we oversee the full filmmaking arc: creative development, principal photography, DaVinci Resolve color mastering, and broadcast delivery.
           </p>
 
-          {/* Academic & Studio Honor Strip */}
-          <div className="academic-strip">
+          <div className="academic-strip academic-strip--single">
             <div className="academic-item">
               <span className="academic-tag">STUDIO ORIGIN</span>
               <span className="academic-degree">Multan &middot; Worldwide Production</span>
               <span className="academic-school">Broadcast Master Suites &middot; DVC Specialists</span>
             </div>
-            <div className="academic-item">
-              <span className="academic-tag">STANDARD</span>
-              <span className="academic-degree">4K DCI &middot; ProRes 4444 XQ</span>
-              <span className="academic-school">ACEScc 1.3 Color Science Pipeline</span>
-            </div>
           </div>
         </div>
 
-        {/* Metrics Column */}
         <div className="about-metrics-col">
-          <div className="metric-box metric-box-1">
-            <span className="metric-tag">EXP / 01</span>
-            <span className="metric-num">5+</span>
-            <span className="metric-desc">Years in Commercial Production</span>
-          </div>
-          <div className="metric-box metric-box-2">
-            <span className="metric-tag">PROJ / 02</span>
-            <span className="metric-num">100+</span>
-            <span className="metric-desc">Studio &amp; Film Projects Delivered</span>
-          </div>
-          <div className="metric-box metric-box-3">
-            <span className="metric-tag">MASTERS / 03</span>
-            <span className="metric-num">4K</span>
-            <span className="metric-desc">DCI Broadcast &amp; Cinema Masters</span>
-          </div>
-          <div className="metric-box metric-box-4">
-            <span className="metric-tag">RELIABILITY / 04</span>
-            <span className="metric-num">100%</span>
-            <span className="metric-desc">On-Schedule Delivery Record</span>
-          </div>
+          {STUDIO_FACTS.map((f, i) => (
+            <div key={f.tag} className={`metric-box metric-box-${i + 1} fact-box`}>
+              <span className="metric-tag">{f.tag}</span>
+              <span className="fact-title">{f.title}</span>
+              <span className="metric-desc">{f.desc}</span>
+            </div>
+          ))}
         </div>
       </div>
 
-      {/* Core Services Breakdown */}
       <div className="mt-16 pt-12 border-t border-[var(--border-subtle)]">
         <div className="mb-8">
-          <span className="text-xs font-semibold tracking-widest text-[var(--text-secondary)] uppercase">Production Disciplines</span>
-          <h3 className="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)] mt-1">What We Engineer</h3>
+          <span className="text-xs font-semibold tracking-widest text-[var(--text-secondary)] uppercase">Our Services</span>
+          <h3 className="text-2xl sm:text-3xl font-display font-bold text-[var(--text-primary)] mt-1">What We Make</h3>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {SERVICES_LIST.map((srv) => (
-            <div
-              key={srv.id}
-              className="discipline-card group"
-            >
+            <div key={srv.id} className="discipline-card group">
               <div>
-                <div className="flex items-center justify-between pb-4 border-b border-[var(--border-subtle)] mb-4">
+                <div className="pb-4 border-b border-[var(--border-subtle)] mb-4">
                   <span className="text-xs font-mono font-bold text-amber-500">{srv.num}</span>
-                  <div className="p-2 rounded-lg bg-[var(--bg-frost)] group-hover:bg-amber-500/10 transition-colors">
-                    {srv.icon}
-                  </div>
                 </div>
                 <h4 className="discipline-card-title">{srv.title}</h4>
                 <p className="discipline-card-desc">{srv.synopsis}</p>
               </div>
 
               <div className="pt-3 border-t border-[var(--border-subtle)] space-y-1">
-                {srv.deliverables.map((del, idx) => (
-                  <div key={idx} className="discipline-deliverable-item">
-                    <span className="w-1 h-1 rounded-full bg-amber-500/60" />
+                <span className="discipline-includes">What's included</span>
+                {srv.deliverables.map((del) => (
+                  <div key={del} className="discipline-deliverable-item">
+                    <span className="w-1 h-1 rounded-full bg-amber-500/60" aria-hidden="true" />
                     <span>{del}</span>
                   </div>
                 ))}

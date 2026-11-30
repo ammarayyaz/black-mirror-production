@@ -1,355 +1,248 @@
-import React, { useRef, useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { SOCIAL_LINKS } from '../../data/studio';
+import { smoothScrollToId } from '../../lib/smoothScroll';
 
 interface EditorialHeroProps {
   onOpenReel?: (videoSrc?: string) => void;
-  isMuted?: boolean;
-  onToggleSound?: () => void;
-  isDark?: boolean;
-  onToggleTheme?: () => void;
-  onOpenInquire?: () => void;
+  isMuted: boolean;
+  onToggleSound: () => void;
   isReelModalOpen?: boolean;
 }
 
+const HERO_SRC = '/media/GVFH - DVC.mp4';
+// Only real user activations can unlock audio. Scroll/wheel are not activations,
+// and unmuting on them makes Chrome pause the film instead.
+const ACTIVATION_EVENTS = ['pointerdown', 'keydown', 'touchend'] as const;
+
+const formatTime = (t: number) => {
+  const mins = Math.floor(t / 60);
+  const secs = Math.floor(t % 60);
+  return `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+};
+
 export const EditorialHero: React.FC<EditorialHeroProps> = ({
   onOpenReel,
-  isMuted: propIsMuted,
-  onToggleSound: propOnToggleSound,
-  isDark = true,
-  onToggleTheme,
-  onOpenInquire,
+  isMuted,
+  onToggleSound,
   isReelModalOpen = false,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [internalMuted, setInternalMuted] = useState(false); // Default unmuted so hero sound automatically plays on landing!
-  const isMuted = propIsMuted !== undefined ? propIsMuted : internalMuted;
-  const onToggleSound = propOnToggleSound || (() => setInternalMuted((prev) => !prev));
-
+  const stageRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isCinemaMode, setIsCinemaMode] = useState(false);
   const [progress, setProgress] = useState(0);
-  const [timeText, setTimeText] = useState('00:00');
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [audioBlocked, setAudioBlocked] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [isOnScreen, setIsOnScreen] = useState(true);
+  const userPaused = useRef(false);
+  const mutedRef = useRef(isMuted);
+  mutedRef.current = isMuted;
 
-  // Fast, hardware-accelerated scroll detection for instant glass blur
-  useEffect(() => {
-    let ticking = false;
-    const handleScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          setIsScrolled(window.scrollY > 15);
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  // Autoplay video with sound automatically on landing
+  // Start playback; fall back to muted autoplay if the browser blocks sound,
+  // then restore sound on the visitor's first real interaction.
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-
     video.volume = 1.0;
 
-    const playWithAudio = async () => {
-      // If unmuted (default), attempt direct unmuted playback
-      if (!isMuted) {
+    const unlock = () => {
+      if (mutedRef.current) return cleanup();
+      video.muted = false;
+      video.play().catch(() => {});
+      setAudioBlocked(false);
+      cleanup();
+    };
+    const cleanup = () => {
+      ACTIVATION_EVENTS.forEach((evt) => window.removeEventListener(evt, unlock, true));
+    };
+
+    const start = async () => {
+      if (!mutedRef.current) {
         video.muted = false;
         try {
           await video.play();
           setIsPlaying(true);
-          setAudioBlocked(false);
           return;
-        } catch (err) {
-          console.warn('Direct unmuted autoplay prevented by browser policy without user gesture:', err);
+        } catch {
           setAudioBlocked(true);
         }
       }
-
-      // If browser policy blocked unmuted autoplay, immediately start playing muted
-      // so the video runs smoothly and is never frozen:
       video.muted = true;
       try {
         await video.play();
         setIsPlaying(true);
       } catch {
-        // Fallback
+        setIsPlaying(false);
       }
-
-      // If user intended audio to play (!isMuted), listen for first user interaction anywhere on the window
-      if (!isMuted) {
-        const enableAudioOnFirstGesture = () => {
-          if (!video) return;
-          video.muted = false;
-          video.volume = 1.0;
-          video.play().catch(() => {});
-          setAudioBlocked(false);
-          removeGestureListeners();
-        };
-
-        const removeGestureListeners = () => {
-          ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'scroll', 'wheel'].forEach((event) => {
-            window.removeEventListener(event, enableAudioOnFirstGesture, true);
-          });
-        };
-
-        ['pointerdown', 'mousedown', 'touchstart', 'keydown', 'scroll', 'wheel'].forEach((event) => {
-          window.addEventListener(event, enableAudioOnFirstGesture, { capture: true, once: true, passive: true });
-        });
+      if (!mutedRef.current) {
+        ACTIVATION_EVENTS.forEach((evt) => window.addEventListener(evt, unlock, { capture: true, passive: true }));
       }
     };
 
-    playWithAudio();
+    start();
+    return cleanup;
   }, []);
 
-  // Synchronize mute state when toggled
+  // Keep the element in sync with the global mute toggle.
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-
     video.muted = isMuted;
     if (!isMuted) {
       video.volume = 1.0;
-      video.play().catch(() => {});
       setAudioBlocked(false);
     }
   }, [isMuted]);
 
-  // Pause hero video when global reel modal is open to avoid overlapping audio
+  // Pause when scrolled away or when the showreel modal is open; resume otherwise.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const observer = new IntersectionObserver(([entry]) => setIsOnScreen(entry.isIntersecting), { threshold: 0.15 });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-
-    if (isReelModalOpen) {
+    if (isReelModalOpen || !isOnScreen) {
       video.pause();
-    } else {
+    } else if (!userPaused.current) {
       video.muted = isMuted;
-      video.play().catch(() => {});
+      video.play().catch(() => {
+        // Sound blocked: keep the picture moving.
+        video.muted = true;
+        video.play().catch(() => {});
+      });
     }
-  }, [isReelModalOpen, isMuted]);
+  }, [isReelModalOpen, isOnScreen, isMuted]);
 
-  // Video time update
+  // Cinema mode hides all interface chrome (including the global header).
+  useEffect(() => {
+    document.body.classList.toggle('cinema-mode', isCinemaMode);
+    if (!isCinemaMode) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsCinemaMode(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.classList.remove('cinema-mode');
+    };
+  }, [isCinemaMode]);
+
   const handleTimeUpdate = () => {
-    if (!videoRef.current) return;
-    const current = videoRef.current.currentTime;
-    const duration = videoRef.current.duration || 1;
-    setProgress((current / duration) * 100);
-
-    const mins = Math.floor(current / 60);
-    const secs = Math.floor(current % 60);
-    setTimeText(`${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`);
+    const v = videoRef.current;
+    if (!v) return;
+    const d = v.duration || 0;
+    setCurrentTime(v.currentTime);
+    setDuration(d);
+    setProgress(d ? (v.currentTime / d) * 100 : 0);
   };
 
   const handlePlayPause = () => {
-    if (!videoRef.current) return;
-    if (videoRef.current.paused) {
-      videoRef.current.play();
-      setIsPlaying(true);
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) {
+      userPaused.current = false;
+      v.play().catch(() => {});
     } else {
-      videoRef.current.pause();
-      setIsPlaying(false);
+      userPaused.current = true;
+      v.pause();
     }
   };
 
   const handleFullscreen = () => {
-    if (!videoRef.current) return;
-    if (videoRef.current.requestFullscreen) {
-      videoRef.current.requestFullscreen();
-    }
+    videoRef.current?.requestFullscreen?.().catch(() => {});
   };
+
+  const seekTo = useCallback((ratio: number) => {
+    const v = videoRef.current;
+    if (!v || !v.duration) return;
+    v.currentTime = Math.min(Math.max(ratio, 0), 1) * v.duration;
+  }, []);
 
   const handleScrub = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!videoRef.current) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    const pos = (e.clientX - rect.left) / rect.width;
-    videoRef.current.currentTime = pos * (videoRef.current.duration || 1);
+    seekTo((e.clientX - rect.left) / rect.width);
   };
 
-  const handleVideoWrapperClick = () => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    if (video.muted || isMuted) {
-      video.muted = false;
-      video.volume = 1.0;
-      video.play().catch(() => {});
-      setAudioBlocked(false);
-      if (isMuted) {
-        onToggleSound();
-      }
+  const handleScrubKey = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const v = videoRef.current;
+    if (!v || !v.duration) return;
+    const step = 5;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      v.currentTime = Math.min(v.currentTime + step, v.duration);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      v.currentTime = Math.max(v.currentTime - step, 0);
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      seekTo(0);
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      seekTo(0.999);
     }
+  };
+
+  const enableSound = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    v.muted = false;
+    v.volume = 1.0;
+    v.play().catch(() => {});
+    setAudioBlocked(false);
+    if (isMuted) onToggleSound();
   };
 
   const scrollToFilms = () => {
-    if (videoRef.current && videoRef.current.muted) {
-      videoRef.current.muted = false;
-      videoRef.current.volume = 1.0;
-      videoRef.current.play().catch(() => {});
-      setAudioBlocked(false);
-      if (isMuted) onToggleSound();
-    }
-    const el = document.getElementById('films');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    smoothScrollToId('films');
   };
 
   return (
-    <div className={`frame-canvas-stage ${isCinemaMode ? 'cinema-active' : ''}`}>
-      {/* Floating Elevated UI Card */}
-      <div
-        className="ui-frame-card"
-        id="heroFrame"
-        onClick={(e) => {
-          const target = e.target as HTMLElement;
-          if (target && !target.closest('button, a, input, [role="button"], .video-progress-container')) {
-            handleVideoWrapperClick();
-          }
-        }}
-      >
-        {/* Inner Frame Header Bar */}
-        <header className={`frame-header-bar ${isScrolled ? 'scrolled' : ''}`}>
-          <div className="frame-header-left flex items-center gap-6">
-            <a href="#heroFrame" className="frame-brand-link flex items-center gap-3">
-              <img
-                src={
-                  isDark
-                    ? '/brand/logo-white.png'
-                    : isScrolled
-                    ? '/brand/logo-black.png'
-                    : '/brand/logo-white.png'
-                }
-                alt="Black Mirror Production"
-                className="h-7 w-auto object-contain transition-opacity duration-150"
-              />
-            </a>
-            <nav className="frame-nav-menu">
-              <a href="#films" className="frame-nav-link">Films</a>
-              <a href="#about" className="frame-nav-link">About</a>
-              <a href="#gear" className="frame-nav-link">Gear</a>
-              <a href="#contact" onClick={(e) => { e.preventDefault(); onOpenInquire?.(); }} className="frame-nav-link">Contact</a>
-              <Link to="/services" className="frame-nav-link">Services</Link>
-            </nav>
-          </div>
-
-          <div className="frame-header-right">
-            {/* Theme Toggle Button */}
-            <button
-              type="button"
-              id="themeToggleBtn"
-              className="frame-action-btn"
-              title="Toggle Light / Dark Mode (T)"
-              aria-label="Toggle Theme"
-              onClick={onToggleTheme}
-            >
-              {isDark ? (
-                <svg className="svg-icon icon-theme-sun" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
-                  <circle cx="12" cy="12" r="5" />
-                  <line x1="12" x2="12" y1="1" y2="3" />
-                  <line x1="12" x2="12" y1="21" y2="23" />
-                  <line x1="4.22" x2="5.64" y1="4.22" y2="5.64" />
-                  <line x1="18.36" x2="19.78" y1="18.36" y2="19.78" />
-                  <line x1="1" x2="3" y1="12" y2="12" />
-                  <line x1="21" x2="23" y1="12" y2="12" />
-                  <line x1="4.22" x2="5.64" y1="19.78" y2="18.36" />
-                  <line x1="18.36" x2="19.78" y1="5.64" y2="4.22" />
-                </svg>
-              ) : (
-                <svg className="svg-icon icon-theme-moon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
-                  <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                </svg>
-              )}
-              <span className="frame-btn-text" id="themeLabel">{isDark ? 'Dark' : 'Light'}</span>
-            </button>
-
-            {/* Sound Toggle Button */}
-            <button
-              type="button"
-              id="soundToggleBtn"
-              className="frame-action-btn"
-              title="Toggle Audio (M)"
-              aria-label="Toggle Sound"
-              onClick={onToggleSound}
-            >
-              {isMuted ? (
-                <svg className="svg-icon icon-muted" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
-                  <line x1="1" x2="23" y1="1" y2="23" />
-                  <path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6" />
-                  <path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23" />
-                  <line x1="12" x2="12" y1="19" y2="23" />
-                  <line x1="8" x2="16" y1="23" y2="23" />
-                </svg>
-              ) : (
-                <div className="nav-sound-wave" style={{ display: 'flex' }}>
-                  <span className="wave-bar bar-1" />
-                  <span className="wave-bar bar-2" />
-                  <span className="wave-bar bar-3" />
-                </div>
-              )}
-              <span className="frame-btn-text" id="soundLabel">{isMuted ? 'Muted' : 'Sound'}</span>
-            </button>
-
-            {/* Contact Pill Button */}
-            <button
-              type="button"
-              id="openInquireHeaderBtn"
-              className="frame-inquire-pill"
-              onClick={onOpenInquire}
-            >
-              <span>Contact</span>
-            </button>
-          </div>
-        </header>
-
-        {/* Video Viewport inside Frame */}
-        <div
-          className="frame-video-viewport cursor-pointer relative"
-          id="heroVideoWrapper"
-          style={{ pointerEvents: 'auto' }}
-          onClick={handleVideoWrapperClick}
-        >
+    <div ref={stageRef} className={`frame-canvas-stage ${isCinemaMode ? 'cinema-active' : ''}`}>
+      <section className="ui-frame-card" id="heroFrame" aria-label="Black Mirror Production showreel">
+        {/* Clicking the film turns its sound on (pointer convenience; the header button is the accessible control). */}
+        <div className="frame-video-viewport cursor-pointer" id="heroVideoWrapper" style={{ pointerEvents: 'auto' }} onClick={enableSound}>
           <video
             ref={videoRef}
             id="heroVideo"
             className="frame-video-main"
-            src="/media/GVFH - DVC.mp4"
+            src={HERO_SRC}
             poster="/media/poster-gvfh.webp"
             autoPlay
             loop
             muted={isMuted}
             playsInline
             preload="auto"
+            aria-hidden="true"
             onTimeUpdate={handleTimeUpdate}
+            onLoadedMetadata={handleTimeUpdate}
+            onPlay={() => setIsPlaying(true)}
+            onPause={() => setIsPlaying(false)}
           />
           <div className="frame-video-scrim" />
-
-          {/* Fallback Unmute Indicator if browser policy held audio before first user touch */}
-          {audioBlocked && isPlaying && (
-            <button
-              type="button"
-              id="heroSoundHint"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleVideoWrapperClick();
-              }}
-              className="absolute bottom-6 right-6 z-20 px-3.5 py-1.5 rounded-full bg-black/85 backdrop-blur-md border border-white/20 text-white text-[11px] font-medium tracking-wider uppercase flex items-center gap-2 hover:bg-white hover:text-black transition-all cursor-pointer shadow-xl animate-pulse"
-              aria-label="Turn on Audio"
-            >
-              <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
-              </svg>
-              <span>Turn on Sound [M]</span>
-            </button>
-          )}
         </div>
 
-        {/* Center Architectural Headline (Unslop & Static) */}
+        {audioBlocked && isPlaying && !isMuted && (
+          <button
+            type="button"
+            id="heroSoundHint"
+            onClick={enableSound}
+            className="hero-sound-hint"
+            aria-label="Turn on sound"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+            <span>Tap for sound</span>
+          </button>
+        )}
+
         <div className="frame-center-content" id="frameCenterContent">
           <span className="frame-kicker-tag">DIGITAL VIDEO COMMERCIALS / CINEMATOGRAPHY</span>
           <h1 className="frame-title-discover font-display font-semibold tracking-tight" id="frameHeadline">
@@ -358,93 +251,57 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({
           <span className="frame-author-name">PRODUCTION STUDIO</span>
         </div>
 
-        {/* Frame Bottom Bar */}
         <div className="frame-bottom-bar">
-          {/* Left: Spacer to maintain 3-column grid alignment */}
           <div className="frame-bottom-left" />
 
-          {/* Center: Outlined Glassmorphic Button */}
           <div className="frame-bottom-center flex items-center gap-2.5">
-            <button
-              type="button"
-              className="frame-start-btn"
-              id="frameStartBtn"
-              onClick={scrollToFilms}
-            >
-              <span>EXPLORE FILMS</span>
+            <button type="button" className="frame-start-btn" id="frameStartBtn" onClick={scrollToFilms}>
+              <span>Explore Films</span>
             </button>
-            <button
-              type="button"
-              className="frame-start-btn"
-              onClick={() => onOpenReel?.('/media/GVFH - DVC.mp4')}
-            >
-              <span>WATCH REEL</span>
+            <button type="button" className="frame-start-btn frame-start-btn--solid" onClick={() => onOpenReel?.(HERO_SRC)}>
+              <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4" />
+              </svg>
+              <span>Watch Reel</span>
             </button>
           </div>
 
-          {/* Right: Social Media Icons + Aux Controls */}
           <div className="frame-bottom-right">
             <div className="frame-social-row">
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="frame-social-link"
-                title="YouTube Channel"
-                aria-label="YouTube"
-              >
-                <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
-                  <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" />
-                  <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02" />
-                </svg>
-              </a>
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="frame-social-link"
-                title="Instagram Profile"
-                aria-label="Instagram"
-              >
-                <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
-                  <rect height="20" rx="5" ry="5" width="20" x="2" y="2" />
-                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                </svg>
-              </a>
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="frame-social-link"
-                title="LinkedIn Profile"
-                aria-label="LinkedIn"
-              >
-                <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
-                  <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
-                  <rect height="12" width="4" x="2" y="9" />
-                  <circle cx="4" cy="4" r="2" />
-                </svg>
-              </a>
+              {SOCIAL_LINKS.map((s) => {
+                const Icon = s.icon;
+                return (
+                  <a
+                    key={s.name}
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="frame-social-link"
+                    title={s.name}
+                    aria-label={`${s.label} (opens in a new tab)`}
+                  >
+                    <Icon className="svg-icon" strokeWidth={2} aria-hidden="true" />
+                  </a>
+                );
+              })}
             </div>
 
-            {/* Video Aux Controls */}
             <div className="frame-aux-controls">
               <button
                 type="button"
                 className="frame-aux-btn"
                 id="playPauseBtn"
-                title="Play / Pause"
-                aria-label="Play or Pause"
+                title={isPlaying ? 'Pause' : 'Play'}
+                aria-label={isPlaying ? 'Pause hero film' : 'Play hero film'}
                 onClick={handlePlayPause}
               >
                 {isPlaying ? (
-                  <svg className="svg-icon icon-pause" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+                  <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                     <rect height="16" width="4" x="6" y="4" />
                     <rect height="16" width="4" x="14" y="4" />
                   </svg>
                 ) : (
-                  <svg className="svg-icon icon-play" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+                  <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                     <polygon points="5 3 19 12 5 21 5 3" />
                   </svg>
                 )}
@@ -454,11 +311,12 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({
                 type="button"
                 className="frame-aux-btn"
                 id="cinemaModeBtn"
-                title="Toggle Cinema Mode"
-                aria-label="Cinema Mode"
-                onClick={() => setIsCinemaMode(!isCinemaMode)}
+                title="Cinema mode (hide interface)"
+                aria-label="Cinema mode"
+                aria-pressed={isCinemaMode}
+                onClick={() => setIsCinemaMode((v) => !v)}
               >
-                <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+                <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="12" r="2" />
                   <path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48-.01a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14" />
                 </svg>
@@ -469,10 +327,10 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({
                 className="frame-aux-btn"
                 id="fullscreenBtn"
                 title="Fullscreen"
-                aria-label="Fullscreen"
+                aria-label="Play hero film fullscreen"
                 onClick={handleFullscreen}
               >
-                <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+                <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
                   <polyline points="15 3 21 3 21 9" />
                   <polyline points="9 21 3 21 3 15" />
                   <line x1="21" x2="14" y1="3" y2="10" />
@@ -483,15 +341,9 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({
           </div>
         </div>
 
-        {/* Exit Cinema Button */}
         {isCinemaMode && (
-          <button
-            type="button"
-            className="exit-cinema-btn"
-            id="exitCinemaBtn"
-            onClick={() => setIsCinemaMode(false)}
-          >
-            <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+          <button type="button" className="exit-cinema-btn" id="exitCinemaBtn" onClick={() => setIsCinemaMode(false)}>
+            <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
               <line x1="18" x2="6" y1="6" y2="18" />
               <line x1="6" x2="18" y1="6" y2="18" />
             </svg>
@@ -499,17 +351,23 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({
           </button>
         )}
 
-        {/* Video Progress Scrubber Bar */}
         <div
           className="video-progress-container"
           id="progressContainer"
-          title="Click to scrub playback"
+          role="slider"
+          tabIndex={0}
+          aria-label="Hero film position"
+          aria-valuemin={0}
+          aria-valuemax={Math.round(duration)}
+          aria-valuenow={Math.round(currentTime)}
+          aria-valuetext={`${formatTime(currentTime)} of ${formatTime(duration)}`}
           onClick={handleScrub}
+          onKeyDown={handleScrubKey}
         >
           <div className="video-progress-bar" id="progressBar" style={{ width: `${progress}%` }} />
-          <span className="video-time-bubble" id="timeBubble">{timeText}</span>
+          <span className="video-time-bubble" id="timeBubble">{formatTime(currentTime)}</span>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

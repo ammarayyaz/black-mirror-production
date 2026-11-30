@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { useDialog } from '../../lib/useDialog';
+import { STUDIO_INFO } from '../../data/studio';
 
 interface InquireModalProps {
   isOpen: boolean;
@@ -6,128 +8,172 @@ interface InquireModalProps {
   onShowToast: (msg: string) => void;
 }
 
+const SCOPES: Record<string, string> = {
+  commercial: 'Commercial Video Production (DVC)',
+  'brand-doc': 'Brand Documentary',
+  'production-doc': 'Production Documentary',
+  explainer: 'Explainer Video',
+  'creative-direction': 'Creative Direction & Color Mastering',
+};
+
+const EMPTY = { name: '', email: '', scope: 'commercial', timeline: '', details: '' };
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+type Errors = Partial<Record<'name' | 'email', string>>;
+
 export const InquireModal: React.FC<InquireModalProps> = ({ isOpen, onClose, onShowToast }) => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    scope: 'commercial',
-    timeline: '',
-    details: '',
-  });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState(EMPTY);
+  const [errors, setErrors] = useState<Errors>({});
+  const dialogRef = useDialog<HTMLDivElement>(isOpen);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
-    // Simulate submission and construct mailto link fallback
-    setTimeout(() => {
-      setIsSubmitting(false);
-      onShowToast(`Inquiry sent to support@blackmirrorpro.com! We will reach out shortly.`);
-      onClose();
-    }, 600);
+  const update = (field: keyof typeof EMPTY, value: string) => {
+    setFormData((f) => ({ ...f, [field]: value }));
+    if (field in errors) setErrors((e) => ({ ...e, [field]: undefined }));
   };
 
+  const validate = (): Errors => {
+    const errs: Errors = {};
+    if (formData.name.trim().length < 2) errs.name = 'Please enter your name or company.';
+    if (!EMAIL_RE.test(formData.email.trim())) errs.email = 'Please enter a valid email address, e.g. name@company.com.';
+    return errs;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const errs = validate();
+    setErrors(errs);
+    if (Object.keys(errs).length) {
+      const firstField = errs.name ? 'clientName' : 'clientEmail';
+      document.getElementById(firstField)?.focus();
+      return;
+    }
+
+    const scope = SCOPES[formData.scope] || formData.scope;
+    const subject = `Production inquiry: ${scope} — ${formData.name.trim()}`;
+    const body = [
+      `Name / company: ${formData.name.trim()}`,
+      `Email: ${formData.email.trim()}`,
+      `Discipline: ${scope}`,
+      `Timeline: ${formData.timeline.trim() || 'Not specified'}`,
+      '',
+      formData.details.trim() || '(No additional details)',
+    ].join('\n');
+
+    window.location.href = `mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    onShowToast('Your email app is opening with the inquiry ready to send.');
+    setFormData(EMPTY);
+    onClose();
+  };
+
+  const fieldClass = (key: keyof Errors) => (errors[key] ? 'has-error' : '');
+
   return (
-    <div
-      className="modal-backdrop open"
-      id="inquireModal"
-      aria-modal="true"
-      role="dialog"
-      onClick={onClose}
-    >
-      <div className="modal-dialog" onClick={(e) => e.stopPropagation()}>
+    <div className="modal-backdrop open" id="inquireModal" onClick={onClose}>
+      <div
+        ref={dialogRef}
+        className="modal-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="inquireTitle"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-header">
           <div className="modal-title-wrap">
             <span className="modal-tag">PRODUCTION INQUIRY</span>
-            <h3 className="modal-title">Book a Shoot with Black Mirror Production</h3>
+            <h2 className="modal-title" id="inquireTitle">Book a Shoot with Black Mirror Production</h2>
+            <p className="modal-subtitle">We reply within one working day.</p>
           </div>
-          <button
-            type="button"
-            className="modal-close-btn"
-            id="closeModalBtn"
-            aria-label="Close modal"
-            onClick={onClose}
-          >
-            <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24">
+          <button type="button" className="modal-close-btn" id="closeModalBtn" aria-label="Close inquiry form" onClick={onClose}>
+            <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
               <line x1="18" x2="6" y1="6" y2="18" />
               <line x1="6" x2="18" y1="6" y2="18" />
             </svg>
           </button>
         </div>
 
-        <form className="modal-form" id="inquireForm" onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="clientName">Name or Enterprise</label>
+        <form className="modal-form" id="inquireForm" onSubmit={handleSubmit} noValidate>
+          <div className={`form-group ${fieldClass('name')}`}>
+            <label htmlFor="clientName">Name or company <span aria-hidden="true">*</span></label>
             <input
               id="clientName"
               type="text"
+              autoComplete="organization"
               required
-              placeholder="e.g. Green View Farmhouse / Enterprise Brand"
+              data-autofocus
+              placeholder="e.g. Green View Farmhouse"
               value={formData.name}
-              onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+              aria-invalid={!!errors.name}
+              aria-describedby={errors.name ? 'clientName-error' : undefined}
+              onChange={(e) => update('name', e.target.value)}
             />
+            {errors.name && <p className="form-error" id="clientName-error">{errors.name}</p>}
           </div>
 
-          <div className="form-group">
-            <label htmlFor="clientEmail">Email Address</label>
+          <div className={`form-group ${fieldClass('email')}`}>
+            <label htmlFor="clientEmail">Email address <span aria-hidden="true">*</span></label>
             <input
               id="clientEmail"
               type="email"
+              inputMode="email"
+              autoComplete="email"
               required
-              placeholder="contact@enterprise.com"
+              placeholder="you@company.com"
               value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              aria-invalid={!!errors.email}
+              aria-describedby={errors.email ? 'clientEmail-error' : undefined}
+              onChange={(e) => update('email', e.target.value)}
+              onBlur={() => {
+                if (formData.email && !EMAIL_RE.test(formData.email.trim())) {
+                  setErrors((er) => ({ ...er, email: 'Please enter a valid email address, e.g. name@company.com.' }));
+                }
+              }}
             />
+            {errors.email && <p className="form-error" id="clientEmail-error">{errors.email}</p>}
           </div>
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="projectType">Production Discipline</label>
-              <select
-                id="projectType"
-                value={formData.scope}
-                onChange={(e) => setFormData({ ...formData, scope: e.target.value })}
-              >
-                <option value="commercial">Commercial Video Production (DVC)</option>
-                <option value="brand-doc">Brand Documentary</option>
-                <option value="production-doc">Production Documentary</option>
-                <option value="explainer">Explainer Video</option>
-                <option value="creative-direction">Creative Direction &amp; Color Mastering</option>
+              <label htmlFor="projectType">Production discipline</label>
+              <select id="projectType" value={formData.scope} onChange={(e) => update('scope', e.target.value)}>
+                {Object.entries(SCOPES).map(([value, label]) => (
+                  <option key={value} value={value}>{label}</option>
+                ))}
               </select>
             </div>
 
             <div className="form-group">
-              <label htmlFor="projectTimeline">Target Production Timeline</label>
+              <label htmlFor="projectTimeline">Target timeline</label>
               <input
                 id="projectTimeline"
                 type="text"
-                placeholder="e.g. Q1 / Next Month"
+                placeholder="e.g. Next month"
                 value={formData.timeline}
-                onChange={(e) => setFormData({ ...formData, timeline: e.target.value })}
+                onChange={(e) => update('timeline', e.target.value)}
               />
             </div>
           </div>
 
           <div className="form-group">
-            <label htmlFor="projectDetails">Project Vision &amp; Deliverables</label>
+            <label htmlFor="projectDetails">Project vision &amp; deliverables</label>
             <textarea
               id="projectDetails"
               rows={4}
-              placeholder="Briefly describe the campaign vision, target platforms (16:9 TV, 9:16 Social), or shoot location..."
+              placeholder="Campaign idea, platforms (16:9 TV, 9:16 social), shoot location…"
               value={formData.details}
-              onChange={(e) => setFormData({ ...formData, details: e.target.value })}
+              onChange={(e) => update('details', e.target.value)}
             />
           </div>
+
+          <p className="form-hint">Sending opens your email app with this brief filled in, addressed to {STUDIO_INFO.email}.</p>
 
           <div className="modal-actions">
             <button type="button" className="btn-cancel" id="cancelModalBtn" onClick={onClose}>
               Cancel
             </button>
-            <button type="submit" className="btn-submit" disabled={isSubmitting}>
-              <span>{isSubmitting ? 'Transmitting...' : 'Send Inquiry'}</span>
+            <button type="submit" className="btn-submit">
+              <span>Send Inquiry</span>
             </button>
           </div>
         </form>

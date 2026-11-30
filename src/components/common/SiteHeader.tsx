@@ -1,0 +1,272 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { smoothScrollToId, smoothScrollToY } from '../../lib/smoothScroll';
+
+interface SiteHeaderProps {
+  isDark: boolean;
+  onToggleTheme: () => void;
+  onOpenInquire: () => void;
+  /** Sound control is only shown where there is hero audio (home page). */
+  sound?: { isMuted: boolean; onToggle: () => void };
+}
+
+const SECTION_LINKS = [
+  { id: 'films', label: 'Films' },
+  { id: 'about', label: 'About' },
+  { id: 'faqs', label: 'FAQ' },
+];
+
+export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, onOpenInquire, sound }) => {
+  const { pathname } = useLocation();
+  const isHome = pathname === '/';
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [activeId, setActiveId] = useState<string | null>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+
+  // Solid glass bar once the page scrolls (always solid away from the hero).
+  useEffect(() => {
+    let ticking = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        setIsScrolled(window.scrollY > 15);
+        ticking = false;
+      });
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  // Highlight the section currently in view on the home page.
+  useEffect(() => {
+    if (!isHome) {
+      setActiveId(null);
+      return;
+    }
+    const targets = SECTION_LINKS.map((l) => document.getElementById(l.id)).filter(Boolean) as HTMLElement[];
+    if (!targets.length) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) setActiveId(entry.target.id);
+        });
+      },
+      { rootMargin: '-45% 0px -50% 0px' }
+    );
+    targets.forEach((t) => observer.observe(t));
+    return () => observer.disconnect();
+  }, [isHome]);
+
+  // Close the mobile sheet on navigation.
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  // Mobile sheet: lock scroll, close on Escape, keep focus inside.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const firstLink = sheetRef.current?.querySelector<HTMLElement>('a, button');
+    firstLink?.focus();
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+        menuBtnRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [menuOpen]);
+
+  const solid = !isHome || isScrolled || menuOpen;
+  const logoSrc = isDark || !solid ? '/brand/logo-white.png' : '/brand/logo-black.png';
+
+  const sectionHref = (id: string) => (isHome ? `#${id}` : `/#${id}`);
+
+  const handleSectionClick = (e: React.MouseEvent, id: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    setMenuOpen(false);
+    // Wait a frame so the mobile sheet's scroll lock is released first.
+    requestAnimationFrame(() => smoothScrollToId(id));
+  };
+
+  const renderSectionLink = (l: { id: string; label: string }, className: string) =>
+    isHome ? (
+      <a
+        key={l.id}
+        href={`#${l.id}`}
+        className={`${className} ${activeId === l.id ? 'is-active' : ''}`}
+        aria-current={activeId === l.id ? 'location' : undefined}
+        onClick={(e) => handleSectionClick(e, l.id)}
+      >
+        {l.label}
+      </a>
+    ) : (
+      <Link key={l.id} to={sectionHref(l.id)} className={className} onClick={() => setMenuOpen(false)}>
+        {l.label}
+      </Link>
+    );
+
+  const openInquire = () => {
+    setMenuOpen(false);
+    onOpenInquire();
+  };
+
+  return (
+    <>
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+      <header className={`frame-header-bar site-header ${solid ? 'scrolled' : ''}`}>
+        <Link
+          to="/"
+          className="frame-brand-link site-header-logo"
+          onClick={(e) => {
+            if (isHome) {
+              e.preventDefault();
+              setMenuOpen(false);
+              smoothScrollToY(0);
+              history.replaceState(history.state, '', '/');
+            }
+          }}
+        >
+          <img src={logoSrc} alt="Black Mirror Production" className="h-7 w-auto object-contain" />
+        </Link>
+
+        <nav className="frame-nav-menu site-header-nav" aria-label="Primary">
+            {SECTION_LINKS.map((l) => renderSectionLink(l, 'frame-nav-link'))}
+            {[
+              { to: '/services', label: 'Services' },
+              { to: '/contact', label: 'Contact' },
+            ].map((p) => (
+              <Link
+                key={p.to}
+                to={p.to}
+                className={`frame-nav-link ${pathname === p.to ? 'is-active' : ''}`}
+                aria-current={pathname === p.to ? 'page' : undefined}
+              >
+                {p.label}
+              </Link>
+            ))}
+        </nav>
+
+        <div className="frame-header-right">
+          <button
+            type="button"
+            id="themeToggleBtn"
+            className="frame-action-btn"
+            title="Switch theme (T)"
+            aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+            onClick={onToggleTheme}
+          >
+            {isDark ? (
+              <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" x2="12" y1="1" y2="3" />
+                <line x1="12" x2="12" y1="21" y2="23" />
+                <line x1="4.22" x2="5.64" y1="4.22" y2="5.64" />
+                <line x1="18.36" x2="19.78" y1="18.36" y2="19.78" />
+                <line x1="1" x2="3" y1="12" y2="12" />
+                <line x1="21" x2="23" y1="12" y2="12" />
+                <line x1="4.22" x2="5.64" y1="19.78" y2="18.36" />
+                <line x1="18.36" x2="19.78" y1="5.64" y2="4.22" />
+              </svg>
+            ) : (
+              <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+            )}
+            <span className="frame-btn-text" id="themeLabel">{isDark ? 'Light' : 'Dark'}</span>
+          </button>
+
+          {sound && (
+            <button
+              type="button"
+              id="soundToggleBtn"
+              className="frame-action-btn"
+              title="Toggle audio (M)"
+              aria-label={sound.isMuted ? 'Unmute hero film' : 'Mute hero film'}
+              aria-pressed={!sound.isMuted}
+              onClick={sound.onToggle}
+            >
+              {sound.isMuted ? (
+                <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                  <line x1="23" x2="17" y1="9" y2="15" />
+                  <line x1="17" x2="23" y1="9" y2="15" />
+                </svg>
+              ) : (
+                <span className="nav-sound-wave" aria-hidden="true">
+                  <span className="wave-bar bar-1" />
+                  <span className="wave-bar bar-2" />
+                  <span className="wave-bar bar-3" />
+                </span>
+              )}
+              <span className="frame-btn-text" id="soundLabel">{sound.isMuted ? 'Muted' : 'Sound'}</span>
+            </button>
+          )}
+
+          <button type="button" id="openInquireHeaderBtn" className="frame-inquire-pill header-cta" onClick={openInquire}>
+            <span>Book a Shoot</span>
+          </button>
+
+          <button
+            ref={menuBtnRef}
+            type="button"
+            className={`site-menu-btn ${menuOpen ? 'is-open' : ''}`}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={menuOpen}
+            aria-controls="site-mobile-menu"
+            onClick={() => setMenuOpen((v) => !v)}
+          >
+            <span className="site-menu-bar" />
+            <span className="site-menu-bar" />
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile navigation sheet: mounted only while open */}
+      {menuOpen && (
+      <div
+        id="site-mobile-menu"
+        ref={sheetRef}
+        className="site-mobile-sheet is-open"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site menu"
+      >
+        <nav className="site-mobile-links" aria-label="Mobile">
+          {SECTION_LINKS.map((l, i) => (
+            <React.Fragment key={l.id}>
+              {renderSectionLink(l, 'site-mobile-link')}
+              {i === SECTION_LINKS.length - 1 && (
+                <Link to="/services" className="site-mobile-link" onClick={() => setMenuOpen(false)}>
+                  Services
+                </Link>
+              )}
+            </React.Fragment>
+          ))}
+          <Link to="/contact" className="site-mobile-link" onClick={() => setMenuOpen(false)}>
+            Contact
+          </Link>
+        </nav>
+        <div className="site-mobile-footer">
+          <button type="button" className="primary-editorial-btn w-full justify-center" onClick={openInquire}>
+            <span>Book a Consultation</span>
+          </button>
+        </div>
+      </div>
+      )}
+    </>
+  );
+};

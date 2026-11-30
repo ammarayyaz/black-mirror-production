@@ -1,30 +1,46 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
+import { SOCIAL_LINKS, STUDIO_INFO } from '../../data/studio';
 
 export const Footer: React.FC = () => {
   return (
-    <footer className="minimal-footer">
-      <div className="footer-left">
-        <span>&copy; {new Date().getFullYear()} Black Mirror Production. All cinematography and rights reserved.</span>
+    <footer className="site-footer">
+      <div className="site-footer-inner">
+        <div className="site-footer-brand">
+          <Link to="/" aria-label="Black Mirror Production — home" className="site-footer-logo">
+            <img src="/brand/logo-white.png" alt="" className="logo-on-dark h-6 w-auto" width={96} height={24} />
+            <img src="/brand/logo-black.png" alt="" className="logo-on-light h-6 w-auto" width={96} height={24} />
+          </Link>
+          <p className="site-footer-tagline">{STUDIO_INFO.tagline}. {STUDIO_INFO.location}, available worldwide.</p>
+        </div>
+
+        <nav className="site-footer-nav" aria-label="Footer">
+          <span className="site-footer-heading">Studio</span>
+          <Link to="/#films" className="footer-link">Films</Link>
+          <Link to="/services" className="footer-link">Services</Link>
+          <Link to="/#faqs" className="footer-link">FAQ</Link>
+          <Link to="/contact" className="footer-link">Contact</Link>
+        </nav>
+
+        <div className="site-footer-nav">
+          <span className="site-footer-heading">Follow</span>
+          {SOCIAL_LINKS.map((s) => (
+            <a key={s.name} className="footer-link" href={s.href} rel="noopener noreferrer" target="_blank">
+              {s.name}
+            </a>
+          ))}
+        </div>
+
+        <div className="site-footer-nav">
+          <span className="site-footer-heading">Contact</span>
+          <a className="footer-link" href={`mailto:${STUDIO_INFO.email}`}>{STUDIO_INFO.email}</a>
+          <span className="site-footer-muted">{STUDIO_INFO.hours}</span>
+        </div>
       </div>
-      <div className="footer-social-links">
-        <a className="footer-link" href="https://youtube.com" rel="noopener noreferrer" target="_blank">
-          YouTube
-        </a>
-        <span className="footer-sep">/</span>
-        <a className="footer-link" href="https://instagram.com" rel="noopener noreferrer" target="_blank">
-          Instagram
-        </a>
-        <span className="footer-sep">/</span>
-        <a className="footer-link" href="https://linkedin.com" rel="noopener noreferrer" target="_blank">
-          LinkedIn
-        </a>
-        <span className="footer-sep">/</span>
-        <a className="footer-link" href="mailto:support@blackmirrorpro.com">
-          support@blackmirrorpro.com
-        </a>
-      </div>
-      <div className="footer-right">
-        <span>Multan &middot; Available Worldwide // 4K DVC Master</span>
+
+      <div className="site-footer-base">
+        <span>&copy; {new Date().getFullYear()} Black Mirror Production. All rights reserved.</span>
+        <span>Multan, Pakistan</span>
       </div>
     </footer>
   );

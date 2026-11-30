@@ -1,103 +1,132 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
+import { PageLoader } from '../components/common/PageLoader';
+import { useSearchParams } from 'react-router-dom';
 import { Mail, MapPin, Send, CheckCircle2, Clock } from 'lucide-react';
 import { SOCIAL_LINKS, STUDIO_INFO } from '../data/studio';
 
-export const ContactPage: React.FC = () => {
+interface ContactPageProps {
+  onShowToast?: (msg: string) => void;
+}
+
+const SERVICES = ['DVC Commercials', 'Brand Documentary', 'Production Documentary', 'Explainer Videos'];
+// Requires a dotted domain with a 2+ letter TLD (rejects e.g. "name@domain").
+const EMAIL_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;
+const EMAIL_PATTERN = '[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9\\-]+(\\.[a-zA-Z0-9\\-]+)*\\.[a-zA-Z]{2,}';
+const EMPTY = { name: '', email: '', service: SERVICES[0], message: '' };
+
+type Field = 'name' | 'email' | 'message';
+
+export const ContactPage: React.FC<ContactPageProps> = ({ onShowToast }) => {
+  const [searchParams] = useSearchParams();
+  const requested = searchParams.get('service');
+  const initialService = requested && SERVICES.includes(requested) ? requested : SERVICES[0];
+
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    service: 'DVC Commercials',
-    message: '',
-  });
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [formData, setFormData] = useState({ ...EMPTY, service: initialService });
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
 
-  const validate = () => {
-    const errs: Record<string, string> = {};
-    if (!formData.name.trim() || formData.name.trim().length < 2) {
-      errs.name = 'Please provide a valid name (at least 2 characters).';
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email.trim())) {
-      errs.email = 'Please provide a valid email address.';
-    }
-    if (!formData.message.trim() || formData.message.trim().length < 10) {
-      errs.message = 'Please provide project details (at least 10 characters).';
-    }
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
+  const validateField = (field: Field, value: string): string | undefined => {
+    if (field === 'name' && value.trim().length < 2) return 'Please enter your name (at least 2 characters).';
+    if (field === 'email' && !EMAIL_RE.test(value.trim())) return 'Please enter a valid email address, e.g. name@company.com.';
+    if (field === 'message' && value.trim().length < 10) return 'Tell us a little more about the project (at least 10 characters).';
+    return undefined;
+  };
+
+  const update = (field: keyof typeof EMPTY, value: string) => {
+    setFormData((f) => ({ ...f, [field]: value }));
+    if (errors[field as Field]) setErrors((e) => ({ ...e, [field]: undefined }));
+  };
+
+  const blur = (field: Field) => {
+    if (!formData[field]) return;
+    const msg = validateField(field, formData[field]);
+    if (msg) setErrors((e) => ({ ...e, [field]: msg }));
+  };
+
+  const mailtoHref = () => {
+    const subject = `Commercial inquiry: ${formData.service} - ${formData.name.trim()}`;
+    const body = `Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\nService: ${formData.service}\n\n${formData.message.trim()}`;
+    return `mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validate()) return;
-
+    if (isSubmitting) return;
+    const errs: Partial<Record<Field, string>> = {};
+    (['name', 'email', 'message'] as Field[]).forEach((f) => {
+      const m = validateField(f, formData[f]);
+      if (m) errs[f] = m;
+    });
+    setErrors(errs);
+    const first = (['name', 'email', 'message'] as Field[]).find((f) => errs[f]);
+    if (first) {
+      document.getElementById(`contact-${first}`)?.focus();
+      return;
+    }
+    // Brief lock so a double-click can't open two drafts.
     setIsSubmitting(true);
-    // Genuine state simulation
-    setTimeout(() => {
+    const href = mailtoHref();
+    window.setTimeout(() => {
+      window.location.href = href;
+      onShowToast?.('Your email app is opening with the inquiry ready to send.');
       setIsSubmitting(false);
       setSubmitted(true);
     }, 400);
   };
 
-  return (
-    <div className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto space-y-10">
-      <div className="max-w-3xl space-y-2">
-        <div className="text-[11px] sm:text-xs font-medium tracking-[0.2em] text-zinc-400 uppercase">
-          Commission &amp; Inquiries &middot; Studio Desk
-        </div>
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-display font-medium tracking-tight text-white">
-          Contact Studio
-        </h1>
-        <p className="text-sm sm:text-base text-zinc-400 font-normal leading-relaxed">
-          Inquire regarding commercial production availability, television rates, or campaign consultations.
-        </p>
-      </div>
+  const fieldProps = (field: Field) => ({
+    id: `contact-${field}`,
+    name: field,
+    'aria-invalid': !!errors[field],
+    'aria-describedby': errors[field] ? `contact-${field}-error` : undefined,
+    onBlur: () => blur(field),
+    className: `subpage-input ${errors[field] ? 'has-error' : ''}`,
+  });
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Studio Details */}
-        <div className="space-y-6 lg:border-r lg:border-zinc-900 lg:pr-8">
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block">
-              Direct Contact
-            </span>
-            <a
-              href={`mailto:${STUDIO_INFO.email}`}
-              className="flex items-center gap-2 text-sm font-medium text-white hover:text-zinc-300 transition-colors"
-            >
-              <Mail className="w-3.5 h-3.5 text-zinc-400" />
+  return (
+    <div className="subpage">
+      <header className="subpage-hero">
+        <span className="section-kicker">Commission &amp; Inquiries · Studio Desk</span>
+        <h1 className="subpage-title">Contact Studio</h1>
+        <p className="subpage-lead">
+          Inquire about commercial production availability, television rates, or campaign consultations.
+        </p>
+      </header>
+
+      <PageLoader label="Loading contact page" />
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <aside className="subpage-card space-y-6" aria-label="Studio details">
+          <div className="space-y-2">
+            <span className="subpage-eyebrow block">Direct contact</span>
+            <a href={`mailto:${STUDIO_INFO.email}`} className="subpage-link">
+              <Mail className="w-4 h-4" aria-hidden="true" />
               <span>{STUDIO_INFO.email}</span>
             </a>
           </div>
 
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block">
-              Studio Location
-            </span>
-            <div className="flex items-start gap-2 text-xs sm:text-sm text-zinc-400">
-              <MapPin className="w-3.5 h-3.5 text-zinc-400 mt-0.5 shrink-0" />
+          <div className="space-y-2">
+            <span className="subpage-eyebrow block">Studio location</span>
+            <div className="flex items-start gap-2.5">
+              <MapPin className="w-4 h-4 mt-0.5 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
               <div>
-                <p className="text-white font-medium">{STUDIO_INFO.location}</p>
-                <p className="text-[11px] text-zinc-500">Commercial Cinematography &amp; Digital Post</p>
+                <p className="subpage-body subpage-body--strong">{STUDIO_INFO.location}</p>
+                <p className="subpage-body">Commercial Cinematography &amp; Digital Post</p>
               </div>
             </div>
           </div>
 
-          <div className="space-y-1.5">
-            <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block">
-              Working Hours
-            </span>
-            <div className="flex items-center gap-2 text-xs sm:text-sm text-zinc-400">
-              <Clock className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
+          <div className="space-y-2">
+            <span className="subpage-eyebrow block">Working hours</span>
+            <p className="flex items-center gap-2.5 subpage-body">
+              <Clock className="w-4 h-4 shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
               <span>{STUDIO_INFO.hours}</span>
-            </div>
+            </p>
           </div>
 
-          <div className="space-y-2 pt-3 border-t border-zinc-900">
-            <span className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider block">
-              Social Channels
-            </span>
+          <div className="space-y-3 pt-5 border-t border-[var(--border-subtle)]">
+            <span className="subpage-eyebrow block">Social channels</span>
             <div className="flex items-center gap-2">
               {SOCIAL_LINKS.map((social) => {
                 const Icon = social.icon;
@@ -107,159 +136,115 @@ export const ContactPage: React.FC = () => {
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 border border-zinc-800 text-zinc-400 hover:text-white hover:border-zinc-500 transition-colors"
-                    aria-label={social.label}
+                    className="subpage-icon-btn"
+                    aria-label={`${social.label} (opens in a new tab)`}
+                    title={social.name}
                   >
-                    <Icon className="w-3.5 h-3.5" strokeWidth={1.5} />
+                    <Icon className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                   </a>
                 );
               })}
             </div>
           </div>
-        </div>
+        </aside>
 
-        {/* Contact Form Container */}
         <div className="lg:col-span-2">
           {submitted ? (
-            <div role="status" aria-live="polite" className="p-6 sm:p-8 border border-zinc-800 bg-zinc-950 text-center space-y-3">
-              <CheckCircle2 className="w-6 h-6 text-white mx-auto" />
-              <h3 className="text-lg font-display font-medium text-white">Inquiry Received</h3>
-              <p className="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto">
-                Thank you for contacting Black Mirror Production. Our production desk will review your scope and respond to {formData.email} within 24 hours.
+            <div role="status" aria-live="polite" className="subpage-card text-center space-y-4 py-12">
+              <CheckCircle2 className="w-8 h-8 mx-auto text-[var(--accent-blue)]" aria-hidden="true" />
+              <h2 className="subpage-card-title">Inquiry Received</h2>
+              <p className="subpage-body max-w-md mx-auto">
+                We've opened your email app with the brief addressed to {STUDIO_INFO.email}. Press send there and the production desk will reply within one working day.
               </p>
-              <div className="pt-3 flex flex-wrap justify-center gap-3">
-                <a
-                  href={`mailto:${STUDIO_INFO.email}?subject=Commercial Inquiry: ${encodeURIComponent(formData.service)} - ${encodeURIComponent(formData.name)}&body=${encodeURIComponent(formData.message)}`}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold tracking-wider uppercase bg-zinc-900 border border-zinc-700 text-white hover:bg-zinc-800 transition-colors"
-                >
-                  <Mail className="w-3 h-3" />
-                  <span>Open Direct Email Client</span>
+              <div className="pt-2 flex flex-wrap justify-center gap-3">
+                <a href={mailtoHref()} className="primary-editorial-btn">
+                  <Mail className="w-4 h-4" aria-hidden="true" />
+                  <span>Open email again</span>
                 </a>
                 <button
                   type="button"
                   onClick={() => {
                     setSubmitted(false);
-                    setFormData({
-                      name: '',
-                      email: '',
-                      service: 'DVC Commercials',
-                      message: '',
-                    });
+                    setFormData(EMPTY);
                   }}
-                  className="px-4 py-2 text-xs font-medium tracking-wider uppercase text-zinc-400 hover:text-white"
+                  className="ghost-editorial-btn subpage-ghost"
                 >
-                  Send Another
+                  Send Another Inquiry
                 </button>
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="p-5 sm:p-7 border border-zinc-800 bg-zinc-950 space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <form onSubmit={handleSubmit} className="subpage-card space-y-5" noValidate aria-label="Project inquiry">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5">
-                    Your Name *
-                  </label>
+                  <label htmlFor="contact-name" className="subpage-label">Your name <span aria-hidden="true">*</span></label>
                   <input
+                    {...fieldProps('name')}
                     type="text"
-                    name="name"
+                    autoComplete="name"
                     required
                     value={formData.name}
-                    onChange={(e) => {
-                      setFormData({ ...formData, name: e.target.value });
-                      if (errors.name) setErrors({ ...errors, name: '' });
-                    }}
-                    className="w-full bg-black border border-zinc-800 px-3.5 py-2.5 text-xs sm:text-sm text-white focus:border-white focus:outline-none transition-colors"
+                    onChange={(e) => update('name', e.target.value)}
                     placeholder="e.g. Sarah Jenkins"
                   />
-                  {errors.name && (
-                    <p className="mt-1 text-xs text-red-400">{errors.name}</p>
-                  )}
+                  {errors.name && <p className="form-error text-red-400" id="contact-name-error">{errors.name}</p>}
                 </div>
                 <div>
-                  <label className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5">
-                    Email Address *
-                  </label>
+                  <label htmlFor="contact-email" className="subpage-label">Email address <span aria-hidden="true">*</span></label>
                   <input
+                    {...fieldProps('email')}
                     type="email"
-                    name="email"
+                    inputMode="email"
+                    autoComplete="email"
                     required
-                    pattern="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}"
+                    pattern={EMAIL_PATTERN}
                     value={formData.email}
-                    onInput={(e) => {
-                      const val = (e.target as HTMLInputElement).value;
-                      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;
-                      if (val && !emailRegex.test(val)) {
-                        (e.target as HTMLInputElement).setCustomValidity('Please enter a valid email address');
-                      } else {
-                        (e.target as HTMLInputElement).setCustomValidity('');
-                      }
-                    }}
                     onChange={(e) => {
                       const val = e.target.value;
-                      setFormData({ ...formData, email: val });
-                      if (errors.email) setErrors({ ...errors, email: '' });
-                      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;
-                      if (val && !emailRegex.test(val)) {
-                        e.target.setCustomValidity('Please enter a valid email address');
-                      } else {
-                        e.target.setCustomValidity('');
-                      }
+                      e.target.setCustomValidity(val && !EMAIL_RE.test(val.trim()) ? 'Please enter a valid email address' : '');
+                      update('email', val);
                     }}
-                    className="w-full bg-black border border-zinc-800 px-3.5 py-2.5 text-xs sm:text-sm text-white focus:border-white focus:outline-none transition-colors"
-                    placeholder="client@company.com"
+                    placeholder="you@company.com"
                   />
-                  {errors.email && (
-                    <p className="mt-1 text-xs text-red-400">{errors.email}</p>
-                  )}
+                  {errors.email && <p className="form-error text-red-400" id="contact-email-error">{errors.email}</p>}
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5">
-                  Service Discipline
-                </label>
+                <label htmlFor="contact-service" className="subpage-label">Service discipline</label>
                 <select
+                  id="contact-service"
                   name="service"
                   value={formData.service}
-                  onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-                  className="w-full bg-black border border-zinc-800 px-3.5 py-2.5 text-xs sm:text-sm text-white focus:border-white focus:outline-none transition-colors"
+                  onChange={(e) => update('service', e.target.value)}
+                  className="subpage-input"
                 >
-                  <option>DVC Commercials</option>
-                  <option>Brand Documentary</option>
-                  <option>Production Documentary</option>
-                  <option>Explainer Videos</option>
+                  {SERVICES.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
                 </select>
               </div>
 
               <div>
-                <label className="block text-[11px] font-medium uppercase tracking-wider text-zinc-400 mb-1.5">
-                  Project Scope &amp; Timeline *
-                </label>
+                <label htmlFor="contact-message" className="subpage-label">Project scope &amp; timeline <span aria-hidden="true">*</span></label>
                 <textarea
-                  name="message"
+                  {...fieldProps('message')}
                   required
-                  rows={4}
+                  rows={5}
                   value={formData.message}
-                  onChange={(e) => {
-                    setFormData({ ...formData, message: e.target.value });
-                    if (errors.message) setErrors({ ...errors, message: '' });
-                  }}
-                  className="w-full bg-black border border-zinc-800 px-3.5 py-2.5 text-xs sm:text-sm text-white focus:border-white focus:outline-none transition-colors"
-                  placeholder="Share details regarding the campaign, estimated deliverables, target dates, and vision."
+                  onChange={(e) => update('message', e.target.value)}
+                  placeholder="Campaign details, deliverables, target dates, and vision."
                 />
-                {errors.message && (
-                  <p className="mt-1 text-xs text-red-400">{errors.message}</p>
-                )}
+                {errors.message && <p className="form-error text-red-400" id="contact-message-error">{errors.message}</p>}
               </div>
 
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold tracking-wider uppercase bg-white text-black hover:bg-zinc-200 transition-all active:scale-[0.98] disabled:opacity-50"
-              >
-                <Send className="w-3.5 h-3.5" />
-                <span>{isSubmitting ? 'Submitting...' : 'Submit Inquiry'}</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-4 pt-1">
+                <button type="submit" className="primary-editorial-btn disabled:opacity-60 disabled:cursor-wait" disabled={isSubmitting}>
+                  <Send className="w-4 h-4" aria-hidden="true" />
+                  <span>{isSubmitting ? 'Sending…' : 'Send Inquiry'}</span>
+                </button>
+                <span className="subpage-meta">Opens your email app with the brief filled in.</span>
+              </div>
             </form>
           )}
         </div>
