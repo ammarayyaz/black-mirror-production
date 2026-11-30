@@ -1411,6 +1411,32 @@ textarea.subpage-input {
   line-height: 1.5;
 }
 
+/* Revision 04: one colour for all four fact boxes in light mode
+   (portfolio.css gave each its own pastel tint). Matches the service cards. */
+[data-theme="light"] .about-metrics-col .fact-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+[data-theme="light"] .about-metrics-col .fact-box:hover {
+  border-color: var(--accent-primary);
+  box-shadow: var(--shadow-card-hover);
+}
+
+[data-theme="light"] .about-metrics-col .fact-box .metric-tag {
+  background: var(--bg-pill);
+  color: var(--accent-primary);
+}
+
+[data-theme="light"] .about-metrics-col .fact-box .fact-title {
+  color: var(--text-primary);
+}
+
+[data-theme="light"] .about-metrics-col .fact-box .metric-desc {
+  color: var(--text-secondary);
+}
+
 .discipline-includes {
   display: block;
   margin-bottom: 4px;
