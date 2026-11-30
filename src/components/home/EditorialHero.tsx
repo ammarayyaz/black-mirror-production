@@ -1,6 +1,7 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { SOCIAL_LINKS } from '../../data/studio';
 import { smoothScrollToId } from '../../lib/smoothScroll';
+import { FILM_SRC } from '../../data/works';
 interface EditorialHeroProps {
   onOpenReel?: (videoSrc?: string) => void;
   isMuted: boolean;
@@ -8,7 +9,7 @@ interface EditorialHeroProps {
   isReelModalOpen?: boolean;
 }
 
-const HERO_SRC = '/media/GVFH - DVC.mp4';
+const HERO_SRC = FILM_SRC;
 // Only real user activations can unlock audio. Scroll/wheel are not activations,
 // and unmuting on them makes Chrome pause the film instead.
 const ACTIVATION_EVENTS = ['pointerdown', 'keydown', 'touchend'] as const;

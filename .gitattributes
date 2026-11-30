@@ -1,1 +1,8 @@
 *.mp4 filter=lfs diff=lfs merge=lfs -text
+
+# Web-optimised videos the site actually serves are stored as normal Git files,
+# not LFS: most hosts (Vercel, Netlify, ...) don't fetch LFS objects by default,
+# which leaves only a tiny pointer file and the video won't play.
+public/media/gvfh-dvc-1080.mp4 !filter !diff !merge binary
+public/media/gvfh-dvc-720.mp4 !filter !diff !merge binary
+public/media/bmp-studio-reel.mp4 !filter !diff !merge binary

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { InViewVideo } from '../common/InViewVideo';
 import { SOCIAL_LINKS, STUDIO_INFO } from '../../data/studio';
+import { FILM_SRC } from '../../data/works';
 
 interface ContactEditorialSectionProps {
   onOpenInquire: () => void;
@@ -42,7 +43,7 @@ export const ContactEditorialSection: React.FC<ContactEditorialSectionProps> = (
   return (
     <section className="section-block contact-block cine-panel" id="contact" aria-labelledby="contact-title">
       <div className="contact-video-stage" aria-hidden="true">
-        <InViewVideo className="contact-video-media" id="contactBgVideo" src="/media/GVFH - DVC.mp4" poster="/media/poster-gvfh.webp" />
+        <InViewVideo className="contact-video-media" id="contactBgVideo" src={FILM_SRC} poster="/media/poster-gvfh.webp" />
         <div className="contact-video-overlay-scrim" />
       </div>
 

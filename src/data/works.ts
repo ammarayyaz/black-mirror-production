@@ -9,7 +9,18 @@ export interface Work {
   videoSrc: string;
 }
 
-export const FILM_SRC = '/media/GVFH - DVC.mp4';
+/**
+ * Web-optimised encodes of the Green View DVC (original master was 94 MB at
+ * 20 Mbps, too heavy for phones). Phones / small tablets and data-saver users
+ * get the 720p file (8 MB); everyone else gets 1080p (20 MB).
+ */
+const prefersLightVideo = (() => {
+  if (typeof window === 'undefined') return false;
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  return window.matchMedia('(max-width: 900px)').matches || !!conn?.saveData;
+})();
+
+export const FILM_SRC = prefersLightVideo ? '/media/gvfh-dvc-720.mp4' : '/media/gvfh-dvc-1080.mp4';
 
 export const WORKS: Work[] = [
   { id: 'expanse', client: 'Green View Farm House', title: 'Architectural Expanse', subtitle: 'Estate grounds & façade', still: '/media/project-still-1.jpg', videoSrc: FILM_SRC },

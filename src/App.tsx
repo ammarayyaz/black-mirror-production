@@ -10,9 +10,10 @@ import { NotFoundPage } from './pages/NotFoundPage';import { InquireModal } from
 import { LightboxModal } from './components/modals/LightboxModal';
 import { ToastNotification } from './components/common/ToastNotification';
 import { useScrollReveal } from './lib/useScrollReveal';
+import { FILM_SRC } from './data/works';
 
 const THEME_KEY = 'bmp-theme';
-const DEFAULT_REEL = '/media/GVFH - DVC.mp4';
+const DEFAULT_REEL = FILM_SRC;
 
 const readInitialTheme = (): boolean => {
   try {
