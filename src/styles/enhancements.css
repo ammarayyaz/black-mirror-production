@@ -2309,6 +2309,610 @@ article.subpage-card:hover {
 }
 
 /* --------------------------------------------------------------------------
+   Careers page
+   -------------------------------------------------------------------------- */
+.careers-why,
+.careers-roles,
+.careers-apply {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.careers-apply {
+  scroll-margin-top: calc(var(--header-h) + 16px);
+}
+
+.careers-section-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+/* Careers hero: the heading sits on the studio wall above the team. The
+   photo keeps its full width and its top edge fades into a matching wall
+   tone, so there is no dark overlay and every face stays clear. */
+.careers-hero {
+  --hero-wall: #dedacd;
+  position: relative;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--hero-wall);
+  display: flex;
+  flex-direction: column;
+}
+
+.careers-hero-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding: clamp(28px, 4vw, 48px) clamp(20px, 3.5vw, 44px) 0;
+}
+
+.careers-hero-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1142 / 411;
+  object-fit: cover;
+  /* Overlap the photo's empty wall with the text area, fading it in. */
+  margin-top: clamp(-110px, -7vw, -20px);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 clamp(40px, 8vw, 110px));
+  mask-image: linear-gradient(to bottom, transparent 0, #000 clamp(40px, 8vw, 110px));
+}
+
+.careers-hero-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #9a4f00;
+}
+
+.careers-hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.2vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: #121214;
+}
+
+.careers-hero-lead {
+  max-width: 64ch;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: #3b3a36;
+}
+
+.careers-hero .careers-hero-cta {
+  margin-top: 6px;
+  padding: 9px 18px;
+  font-size: 0.8rem;
+  min-height: 0;
+}
+
+@media (max-width: 640px) {
+  .careers-hero { border-radius: var(--radius-lg); }
+  /* Trim the empty wall at both sides so the team reads bigger on phones. */
+  .careers-hero-img { aspect-ratio: 2.2 / 1; object-position: 52% center; }
+  .careers-hero-lead { font-size: 0.88rem; }
+}
+
+/* ---------- Client portal sign-in ----------
+   Full-screen: blurred studio photo under a warm coral-to-dusk tint, white
+   logo, glassy pill fields and a coral pill button. Fixed colours, so it
+   looks the same in light and dark theme. */
+.portal-screen {
+  --portal-coral: #f26a3d;
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--header-h) + 24px) 20px 48px;
+  overflow: hidden;
+  isolation: isolate;
+  background: #3a2a28;
+  color: #fff;
+}
+
+.portal-bg {
+  position: absolute;
+  inset: -24px;
+  width: calc(100% + 48px);
+  height: calc(100% + 48px);
+  object-fit: cover;
+  filter: blur(9px) saturate(1.1);
+  z-index: -2;
+}
+
+.portal-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg,
+      rgba(240, 128, 96, 0.82) 0%,
+      rgba(226, 112, 84, 0.62) 38%,
+      rgba(120, 78, 64, 0.55) 70%,
+      rgba(36, 44, 46, 0.78) 100%);
+}
+
+.portal-inner {
+  width: min(340px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.portal-logo {
+  width: 168px;
+  height: auto;
+  margin-bottom: 56px;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.12));
+}
+
+.portal-form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.portal-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 8px 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+/* Focus shows as a ring on the whole pill, not a box around the input. */
+.portal-field:focus-within {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22);
+}
+
+.portal-screen .portal-field input:focus,
+.portal-screen .portal-field input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.portal-field.has-error { border-color: #ffd2c2; background: rgba(255, 255, 255, 0.24); }
+
+.portal-field-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.portal-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 10px 0 12px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: #fff;
+}
+
+.portal-field input::placeholder { color: rgba(255, 255, 255, 0.85); }
+
+/* Keep browser autofill from painting the pill pale blue. */
+.portal-field input:-webkit-autofill,
+.portal-field input:-webkit-autofill:hover,
+.portal-field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #fff;
+  caret-color: #fff;
+  transition: background-color 9999s ease 0s;
+  box-shadow: 0 0 0 40px transparent inset;
+}
+
+.portal-eye {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+}
+
+.portal-eye:hover { color: #fff; background: rgba(255, 255, 255, 0.12); }
+
+.portal-error {
+  margin-top: -4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  color: #fff;
+}
+
+.portal-submit {
+  margin-top: 22px;
+  height: 48px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--portal-coral);
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(160, 50, 20, 0.28);
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.portal-submit:hover { background: #f47b52; }
+.portal-submit:active { transform: scale(0.98); }
+
+.portal-links {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 0 4px;
+}
+
+.portal-links button,
+.portal-links a {
+  border: 0;
+  background: none;
+  padding: 4px 0;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.8);
+  cursor: pointer;
+}
+
+.portal-links button:hover,
+.portal-links a:hover { color: #fff; text-decoration: underline; }
+
+.portal-screen :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+
+.portal-notice {
+  width: 100%;
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.portal-notice a { font-weight: 600; text-decoration: underline; color: #fff; }
+
+@media (max-width: 640px) {
+  .portal-logo { width: 140px; margin-bottom: 40px; }
+}
+
+.careers-why-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.careers-why-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.careers-why-num {
+  font-family: var(--font-numbers);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-blue);
+}
+
+.careers-why-title,
+.careers-role-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.careers-empty {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 20px;
+}
+
+.careers-role-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.careers-role {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.careers-role-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.careers-role-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.careers-role-loc {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.careers-role-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.careers-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  list-style: disc;
+}
+
+.careers-list li::marker {
+  color: var(--accent-blue);
+}
+
+/* Compact job card (opens the details popup) */
+.careers-role-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.3s var(--ease-out);
+}
+
+.careers-role-card:hover {
+  border-color: var(--accent-blue);
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+
+.careers-role-card-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.careers-role-card .careers-role-meta {
+  margin-top: 0;
+}
+
+.careers-role-teaser {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-width: 70ch;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.careers-role-cta {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--text-primary);
+  color: var(--bg-main);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+.careers-role-card:hover .careers-role-cta {
+  background: var(--accent-blue);
+  color: #FFFFFF;
+}
+
+/* Job details popup: a large floating card (dimmed page behind), content uses
+   the card's full width with sections laid out in two columns on desktop. */
+.job-modal-backdrop {
+  padding: 24px;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 8, 10, 0.6);
+}
+
+.job-dialog {
+  --job-pad: clamp(20px, 3vw, 40px);
+  width: min(1200px, 100%);
+  max-width: none;
+  height: auto;
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 40px 120px rgba(0, 0, 0, 0.45);
+}
+
+.job-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px var(--job-pad) 18px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.job-dialog-title {
+  margin: 4px 0 10px;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.6vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--text-primary);
+}
+
+.job-dialog-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 22px var(--job-pad) 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.job-dialog-body .subpage-body,
+.job-dialog-body .careers-list {
+  font-size: 0.98rem;
+  line-height: 1.65;
+}
+
+.job-dialog-summary {
+  max-width: none;
+}
+
+/* Sections side by side, filling the width */
+.job-dialog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px 40px;
+}
+
+.job-dialog-block {
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-main);
+  border: 1px solid var(--border-subtle);
+}
+
+.job-dialog-block h3 {
+  margin: 0;
+}
+
+.job-dialog-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px var(--job-pad) calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border-subtle);
+}
+
+@media (max-width: 900px) {
+  .job-dialog-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .careers-role-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .job-modal-backdrop { padding: 10px; }
+  .job-dialog {
+    max-height: calc(100dvh - 20px);
+    border-radius: var(--radius-lg);
+  }
+  .job-dialog-foot { flex-wrap: nowrap; gap: 8px; }
+  .job-dialog-foot .primary-editorial-btn { flex: 1; justify-content: center; white-space: nowrap; }
+  .job-dialog-foot .btn-cancel { flex: none; padding-inline: 14px; }
+  .job-dialog-block { padding: 14px 16px; }
+}
+
+.careers-role-extra {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.careers-apply-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.careers-apply-note .subpage-body {
+  max-width: 75ch;
+}
+
+.careers-optional {
+  color: var(--text-muted) !important;
+  font-weight: 500;
+}
+
+@media (max-width: 1024px) {
+  .careers-why-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .careers-why-grid { grid-template-columns: 1fr; }
+  .careers-empty { grid-template-columns: 1fr; }
+  .careers-role-cols { grid-template-columns: 1fr; }
+}
+
+/* --------------------------------------------------------------------------
    Header "notch": at the top the header is the normal full-width bar; after
    scrolling it shrinks into a centred bar hanging from the top edge, with
    rounded bottom corners and concave flares where it meets the top.

@@ -91,7 +91,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, o
     };
   }, [menuOpen]);
 
-  const solid = !isHome || isScrolled || menuOpen;
+  // Home and the client portal open on a full-bleed image, so the bar starts clear there.
+  const isPortal = pathname.startsWith('/portal');
+  const solid = !(isHome || isPortal) || isScrolled || menuOpen;
   const logoSrc = isDark || !solid ? '/brand/logo-white.png' : '/brand/logo-black.png';
 
   const sectionHref = (id: string) => (isHome ? `#${id}` : `/#${id}`);
@@ -121,6 +123,19 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, o
       </Link>
     );
 
+  // Home: on the home page scroll back to the top, elsewhere navigate there.
+  const goHome = (e: React.MouseEvent) => {
+    setMenuOpen(false);
+    if (!isHome) return;
+    e.preventDefault();
+    // Wait a frame so the mobile sheet's scroll lock is released first.
+    requestAnimationFrame(() => smoothScrollToY(0));
+    history.replaceState(history.state, '', '/');
+  };
+
+  // Highlighted while the home page is at the top (above the sections).
+  const homeActive = isHome && !isScrolled;
+
   const openInquire = () => {
     setMenuOpen(false);
     onOpenInquire();
@@ -148,9 +163,18 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, o
         </Link>
 
         <nav className="frame-nav-menu site-header-nav" aria-label="Primary">
+            <Link
+              to="/"
+              className={`frame-nav-link ${homeActive ? 'is-active' : ''}`}
+              aria-current={isHome ? 'page' : undefined}
+              onClick={goHome}
+            >
+              Home
+            </Link>
             {SECTION_LINKS.map((l) => renderSectionLink(l, 'frame-nav-link'))}
             {[
               { to: '/services', label: 'Services' },
+              { to: '/careers', label: 'Careers' },
               { to: '/contact', label: 'Contact' },
             ].map((p) => (
               <Link
@@ -220,6 +244,20 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, o
             </button>
           )}
 
+          <Link
+            to="/portal/login"
+            className="frame-action-btn"
+            title="Client portal login"
+            aria-label="Client portal login"
+            aria-current={pathname.startsWith('/portal') ? 'page' : undefined}
+          >
+            <svg className="svg-icon" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+            <span className="frame-btn-text">Client login</span>
+          </Link>
+
           <button type="button" id="openInquireHeaderBtn" className="frame-inquire-pill header-cta" onClick={openInquire}>
             <span>Book a Shoot</span>
           </button>
@@ -250,6 +288,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, o
         aria-label="Site menu"
       >
         <nav className="site-mobile-links" aria-label="Mobile">
+          <Link to="/" className="site-mobile-link" onClick={(e) => { goHome(e); }}>
+            Home
+          </Link>
           {SECTION_LINKS.map((l, i) => (
             <React.Fragment key={l.id}>
               {renderSectionLink(l, 'site-mobile-link')}
@@ -260,11 +301,17 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, o
               )}
             </React.Fragment>
           ))}
+          <Link to="/careers" className="site-mobile-link" onClick={() => setMenuOpen(false)}>
+            Careers
+          </Link>
           <Link to="/contact" className="site-mobile-link" onClick={() => setMenuOpen(false)}>
             Contact
           </Link>
         </nav>
         <div className="site-mobile-footer">
+          <Link to="/portal/login" className="ghost-editorial-btn subpage-ghost w-full justify-center mb-3" onClick={() => setMenuOpen(false)}>
+            <span>Client login</span>
+          </Link>
           <button type="button" className="primary-editorial-btn w-full justify-center" onClick={openInquire}>
             <span>Book a Consultation</span>
           </button>

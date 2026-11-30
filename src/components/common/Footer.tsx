@@ -21,6 +21,8 @@ export const Footer: React.FC = () => {
           <Link to="/#films" className="footer-link">Films</Link>
           <Link to="/services" className="footer-link">Services</Link>
           <Link to="/#faqs" className="footer-link">FAQ</Link>
+          <Link to="/careers" className="footer-link">Careers</Link>
+          <Link to="/portal/login" className="footer-link">Client portal</Link>
           <Link to="/contact" className="footer-link">Contact</Link>
         </nav>
 

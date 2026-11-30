@@ -6,7 +6,10 @@ import { SiteHeader } from './components/common/SiteHeader';
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
 import { ContactPage } from './pages/ContactPage';
-import { NotFoundPage } from './pages/NotFoundPage';import { InquireModal } from './components/modals/InquireModal';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { CareersPage } from './pages/CareersPage';
+import { PortalLoginPage } from './pages/PortalLoginPage';
+import { InquireModal } from './components/modals/InquireModal';
 import { LightboxModal } from './components/modals/LightboxModal';
 import { ToastNotification } from './components/common/ToastNotification';
 import { useScrollReveal } from './lib/useScrollReveal';
@@ -128,11 +131,16 @@ const AppContent: React.FC = () => {
             }
           />
           <Route path="/services" element={<ServicesPage />} />
-          <Route path="/contact" element={<ContactPage onShowToast={handleShowToast} />} />          <Route path="*" element={<NotFoundPage />} />
+          <Route path="/contact" element={<ContactPage onShowToast={handleShowToast} />} />
+          <Route path="/careers" element={<CareersPage onShowToast={handleShowToast} />} />
+          <Route path="/portal" element={<PortalLoginPage />} />
+          <Route path="/portal/login" element={<PortalLoginPage />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>
 
-      <Footer />
+      {/* The client portal is a full-screen page with no footer. */}
+      {!location.pathname.startsWith('/portal') && <Footer />}
 
       <InquireModal isOpen={isInquireOpen} onClose={handleCloseInquire} onShowToast={handleShowToast} />
 
