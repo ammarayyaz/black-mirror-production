@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { SOCIAL_LINKS, STUDIO_INFO } from '../../data/studio';
+import { ALT_TAGLINES, TAGLINE } from '../../data/brandStatement';
 
 export const Footer: React.FC = () => {
   return (
@@ -11,7 +12,8 @@ export const Footer: React.FC = () => {
             <img src="/brand/logo-white.png" alt="" className="logo-on-dark h-6 w-auto" width={96} height={24} />
             <img src="/brand/logo-black.png" alt="" className="logo-on-light h-6 w-auto" width={96} height={24} />
           </Link>
-          <p className="site-footer-tagline">{STUDIO_INFO.tagline}. {STUDIO_INFO.location}, available worldwide.</p>
+          <p className="site-footer-motto">{TAGLINE}</p>
+          <p className="site-footer-tagline">{ALT_TAGLINES.summary}</p>
         </div>
 
         <nav className="site-footer-nav" aria-label="Footer">

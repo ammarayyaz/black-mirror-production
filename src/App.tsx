@@ -6,8 +6,7 @@ import { SiteHeader } from './components/common/SiteHeader';
 import { HomePage } from './pages/HomePage';
 import { ServicesPage } from './pages/ServicesPage';
 import { ContactPage } from './pages/ContactPage';
-import { NotFoundPage } from './pages/NotFoundPage';
-import { InquireModal } from './components/modals/InquireModal';
+import { NotFoundPage } from './pages/NotFoundPage';import { InquireModal } from './components/modals/InquireModal';
 import { LightboxModal } from './components/modals/LightboxModal';
 import { ToastNotification } from './components/common/ToastNotification';
 import { useScrollReveal } from './lib/useScrollReveal';
@@ -102,7 +101,9 @@ const AppContent: React.FC = () => {
   }, [isReelOpen, isInquireOpen, isHome, handleCloseReel, handleCloseInquire, handleToggleSound, handleToggleTheme]);
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)] flex flex-col font-sans overflow-x-hidden w-full max-w-full">
+    // overflow-x: clip (not hidden): hidden would make this a scroll container
+    // and break position: sticky (used by the pinned camera intro).
+    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)] flex flex-col font-sans overflow-x-clip w-full max-w-full">
       <SiteHeader
         isDark={isDark}
         onToggleTheme={handleToggleTheme}
@@ -126,8 +127,7 @@ const AppContent: React.FC = () => {
             }
           />
           <Route path="/services" element={<ServicesPage />} />
-          <Route path="/contact" element={<ContactPage onShowToast={handleShowToast} />} />
-          <Route path="*" element={<NotFoundPage />} />
+          <Route path="/contact" element={<ContactPage onShowToast={handleShowToast} />} />          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>
 

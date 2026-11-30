@@ -13,6 +13,7 @@ interface SiteHeaderProps {
 const SECTION_LINKS = [
   { id: 'films', label: 'Films' },
   { id: 'about', label: 'About' },
+  { id: 'vision', label: 'Vision' },
   { id: 'faqs', label: 'FAQ' },
 ];
 
@@ -20,6 +21,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, o
   const { pathname } = useLocation();
   const isHome = pathname === '/';
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isNotch, setIsNotch] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
@@ -33,6 +35,8 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, o
       ticking = true;
       requestAnimationFrame(() => {
         setIsScrolled(window.scrollY > 15);
+        // Past this point the bar shrinks into the top "notch".
+        setIsNotch(window.scrollY > 60);
         ticking = false;
       });
     };
@@ -127,7 +131,7 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, o
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <header className={`frame-header-bar site-header ${solid ? 'scrolled' : ''}`}>
+      <header className={`frame-header-bar site-header ${solid ? 'scrolled' : ''} ${isNotch && !menuOpen ? 'is-notch' : ''}`}>
         <Link
           to="/"
           className="frame-brand-link site-header-logo"

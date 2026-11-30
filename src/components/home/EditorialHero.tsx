@@ -1,7 +1,6 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { SOCIAL_LINKS } from '../../data/studio';
 import { smoothScrollToId } from '../../lib/smoothScroll';
-
 interface EditorialHeroProps {
   onOpenReel?: (videoSrc?: string) => void;
   isMuted: boolean;

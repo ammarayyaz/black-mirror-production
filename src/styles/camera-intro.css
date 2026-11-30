@@ -1,0 +1,372 @@
+/* ==========================================================================
+   Camera intro v2 (scroll-driven, anime.js). Prototype.
+   The section is tall; the stage is pinned while the timeline scrubs.
+   ========================================================================== */
+
+.ci-root {
+  --ci-bg: #0B0B0D;
+  --ci-text: #F4F4F5;
+  --ci-muted: rgba(244, 244, 245, 0.62);
+  --ci-accent: #F59E0B;
+  --ci-card-w: min(50vw, 760px);
+  position: relative;
+  height: 940vh;
+  background: var(--ci-bg);
+  color: var(--ci-text);
+}
+
+.ci-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.ci-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 80%);
+}
+
+/* ---- Copy ---- */
+.ci-head {
+  position: absolute;
+  left: clamp(20px, 6vw, 96px);
+  top: clamp(88px, 13vh, 132px);
+  z-index: 20;
+  max-width: 600px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ci-head--center {
+  left: 50%;
+  top: auto;
+  bottom: 12vh;
+  translate: -50% 0; /* separate from `transform`, which anime.js animates */
+  text-align: center;
+  max-width: 90vw;
+}
+
+.ci-head--subtitle {
+  bottom: 150px;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
+}
+
+.ci-kicker {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ci-accent);
+}
+
+.ci-title {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 3.2rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--ci-text);
+  text-wrap: balance;
+}
+
+.ci-scrollhint {
+  position: absolute;
+  left: 50%;
+  bottom: 28px;
+  z-index: 20;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ci-muted);
+}
+
+.ci-scrollhint-line {
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(var(--ci-accent), transparent);
+  transform-origin: top;
+  animation: ciHint 1.6s ease-in-out infinite;
+}
+
+@keyframes ciHint {
+  0%, 100% { transform: scaleY(0.3); opacity: 0.4; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+
+/* ---- Camera (3/4 view) ---- */
+.ci-camera {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  translate: -50% -50%;
+  z-index: 5;
+  width: min(84vw, 1100px, calc(62vh * 1.8));
+  overflow: visible;
+}
+
+.ci-face {
+  stroke: none;
+  opacity: 0;
+}
+
+.ci-face--front { fill: url(#ciFront); }
+.ci-face--top { fill: url(#ciTop); }
+.ci-face--side { fill: url(#ciSide); }
+.ci-face--cyl { fill: url(#ciCyl); }
+.ci-face--cap { fill: url(#ciCap); }
+.ci-face--dark { fill: #0e0e10; }
+.ci-face--glass { fill: url(#ciGlassCap); }
+
+.ci-edge {
+  fill: none;
+  stroke: rgba(244, 244, 245, 0.85);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.ci-edge--thin { stroke: rgba(244, 244, 245, 0.55); stroke-width: 1; }
+.ci-edge--glass { stroke: rgba(139, 92, 246, 0.6); stroke-width: 1; }
+
+/* ---- Lens front view ---- */
+.ci-lens {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: 6;
+  width: max(100vw, 100vh);
+  height: max(100vw, 100vh);
+  opacity: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.ci-lens-mask { fill: var(--ci-bg); }
+.ci-lens-ticks line { stroke: rgba(244, 244, 245, 0.45); stroke-width: 2; }
+.ci-iris-seams { fill: none; stroke: rgba(244, 244, 245, 0.22); stroke-width: 1.5; }
+.ci-coat { fill: none; stroke: url(#ciCoat); stroke-width: 10; stroke-linecap: round; opacity: 0.35; }
+.ci-coat--2 { opacity: 0.22; stroke-width: 7; }
+.ci-glint { fill: rgba(255, 255, 255, 0.07); }
+
+/* ---- Full-screen shots ---- */
+.ci-full {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: hidden;
+  clip-path: inset(0px 0px 0px 0px round 0px);
+}
+
+.ci-full-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform-origin: center;
+}
+
+.ci-full-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.35), transparent 25%),
+    linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 35%);
+  pointer-events: none;
+}
+
+.ci-hud {
+  position: absolute;
+  top: 84px;
+  left: clamp(20px, 4vw, 48px);
+  z-index: 21;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  opacity: 0;
+  font-family: var(--font-numbers, ui-monospace, monospace);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #FFFFFF;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+}
+
+.ci-rec { display: inline-flex; align-items: center; gap: 8px; }
+.ci-rec i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #EF4444;
+  animation: ciRec 1s steps(2) infinite;
+}
+
+@keyframes ciRec { 50% { opacity: 0.2; } }
+
+/* ---- Film strip ---- */
+.ci-strip {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  z-index: 21;
+  height: 104px;
+  opacity: 0;
+  overflow: hidden;
+  background: #0c0c0e; /* sprocket holes are drawn by ::before / ::after */
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+
+.ci-strip::before,
+.ci-strip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  z-index: 1;
+  background-image: repeating-linear-gradient(90deg, transparent 0 10px, rgba(244, 244, 245, 0.55) 10px 18px, transparent 18px 26px);
+  border-radius: 2px;
+}
+
+.ci-strip::before { top: 6px; }
+.ci-strip::after { bottom: 6px; }
+
+.ci-strip-track {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  display: flex;
+  gap: 10px;
+  will-change: transform;
+}
+
+.ci-thumb {
+  flex: 0 0 auto;
+  width: 114px;
+  height: 64px;
+  border-radius: 3px;
+  overflow: hidden;
+  opacity: 0.45;
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  transition: opacity 0.3s ease, outline-color 0.3s ease;
+}
+
+.ci-thumb.is-current {
+  opacity: 1;
+  outline-color: var(--ci-accent);
+}
+
+.ci-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ---- Ending: stacked cards ---- */
+.ci-end {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.ci-end .ci-head {
+  top: clamp(84px, 12vh, 120px);
+}
+
+.ci-cards {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  translate: -50% -50%;
+  width: var(--ci-card-w);
+  aspect-ratio: 16 / 9;
+}
+
+.ci-card {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  clip-path: inset(0 round 24px);
+  background: #111;
+  opacity: 0;
+  transform-origin: center;
+}
+
+.ci-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ci-card-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 40px 22px 18px;
+  background: linear-gradient(to top, rgba(8, 8, 10, 0.8), transparent);
+  opacity: 0;
+}
+
+.ci-card-title {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2vw, 1.5rem);
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.ci-cta {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(24px, 7vh, 64px);
+  translate: -50% 0;
+  opacity: 0;
+  pointer-events: auto;
+}
+
+.ci-cta .primary-editorial-btn {
+  min-height: 48px;
+  padding: 12px 26px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+@media (max-width: 768px) {
+  .ci-root { --ci-card-w: 64vw; }
+  .ci-camera { top: 58%; }
+  .ci-head--subtitle { bottom: 130px; }
+  .ci-strip { height: 84px; bottom: 14px; }
+  .ci-strip-track { top: 16px; }
+  .ci-thumb { width: 86px; height: 48px; }
+  .ci-hud { top: 76px; }
+  .ci-card { border-radius: 16px; clip-path: inset(0 round 16px); }
+}

@@ -312,18 +312,19 @@ test.describe('Tier 1: Feature Coverage — Black Mirror Production', () => {
       const sideCard = page.locator('[data-carousel-card="true"][data-active="false"], .embla__slide:not(.is-selected)').first();
       if (await sideCard.count() > 0) {
         const visual = await getSlideVisualState(sideCard);
-        expect(visual.opacity).toBeLessThanOrEqual(0.65);
-        expect(visual.opacity).toBeGreaterThanOrEqual(0.35);
+        // Design update: side cards slightly faded (no blur)
+        expect(visual.opacity).toBeLessThan(1);
+        expect(visual.opacity).toBeGreaterThanOrEqual(0.6);
       }
     });
 
-    test('7.4: Flanking side card applies optical blur (4px)', async ({ page }) => {
+    test('7.4: Flanking side card has no blur (design update)', async ({ page }) => {
       await page.goto('/');
       const sideCard = page.locator('[data-carousel-card="true"][data-active="false"], .embla__slide:not(.is-selected)').first();
       if (await sideCard.count() > 0) {
         const visual = await getSlideVisualState(sideCard);
         const hasBlur = visual.filter.includes('blur') || visual.className.includes('blur');
-        expect(hasBlur).toBe(true);
+        expect(hasBlur).toBe(false);
       }
     });
 
@@ -433,7 +434,8 @@ test.describe('Tier 1: Feature Coverage — Black Mirror Production', () => {
     test('10.2: Includes Green View Farmhouse client credit mark', async ({ page }) => {
       await page.goto('/');
       const text = await page.locator('body').innerText();
-      expect(text).toMatch(/green view farmhouse|gvfh/i);
+      // The client's own logo spells it "Farm House"; accept either form.
+      expect(text).toMatch(/green view farm ?house|gvfh/i);
     });
 
     test('10.3: Client marks display with clean monochrome styling', async ({ page }) => {

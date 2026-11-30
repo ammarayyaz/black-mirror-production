@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ShieldCheck } from 'lucide-react';
 import { SERVICES } from '../data/services';
+import { smoothScrollToId } from '../lib/smoothScroll';
 
 export const ServicesPage: React.FC = () => {
   return (
@@ -14,7 +15,16 @@ export const ServicesPage: React.FC = () => {
         </p>
         <nav className="subpage-jump" aria-label="Jump to a discipline">
           {SERVICES.map((s) => (
-            <a key={s.id} href={`#${s.id}`} className="subpage-jump-link">
+            <a
+              key={s.id}
+              href={`#${s.id}`}
+              className="subpage-jump-link"
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                e.preventDefault();
+                smoothScrollToId(s.id);
+              }}
+            >
               <span className="subpage-jump-num">{s.number}</span>
               {s.title}
             </a>

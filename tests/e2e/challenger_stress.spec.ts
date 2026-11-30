@@ -63,18 +63,18 @@ test.describe('Empirical Challenger: Stress & Adversarial Suite', () => {
         };
       });
 
-      // Opacity should be ~0.5
-      expect(sideState.opacity).toBeCloseTo(0.5, 1);
-      // Optical blur should be blur(4px)
-      expect(sideState.filter).toContain('blur(4px)');
+      // Design update: side cards are slightly faded, with no blur
+      expect(sideState.opacity).toBeGreaterThan(0.6);
+      expect(sideState.opacity).toBeLessThan(1);
+      expect(sideState.filter.includes('blur')).toBe(false);
 
-      // Transform scale(0.92) computes to matrix(0.92, 0, 0, 0.92, 0, 0)
+      // Side cards sit slightly smaller behind the centre card (scale 0.88)
       if (sideState.transform && sideState.transform !== 'none') {
         const match = sideState.transform.match(/matrix\(([^)]+)\)/);
         if (match) {
           const values = match[1].split(',').map((v) => parseFloat(v.trim()));
-          expect(values[0]).toBeCloseTo(0.92, 1);
-          expect(values[3]).toBeCloseTo(0.92, 1);
+          expect(values[0]).toBeCloseTo(0.88, 1);
+          expect(values[3]).toBeCloseTo(0.88, 1);
         }
       }
     });

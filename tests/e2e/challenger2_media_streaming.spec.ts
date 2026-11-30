@@ -35,12 +35,13 @@ test.describe('Challenger 2: Media Streaming & Modal Decoder Lifecycle', () => {
     expect(mediaRequested).toBe(true);
   });
 
-  test('2. Side cards optical blur(4px) and opacity 0.5 vs active card', async ({ page }) => {
+  // Design update: side cards are slightly faded and smaller, with no blur.
+  test('2. Side cards are faded (no blur) vs active card', async ({ page }) => {
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(500);
 
-    const slides = page.locator('.embla__slide');
+    const slides = page.locator('[data-carousel-card="true"]');
     expect(await slides.count()).toBeGreaterThanOrEqual(3);
 
     const activeSlide = slides.nth(0);
@@ -69,8 +70,9 @@ test.describe('Challenger 2: Media Streaming & Modal Decoder Lifecycle', () => {
       };
     });
     expect(sideData.active).toBe('false');
-    expect(sideData.opacity).toBeCloseTo(0.5, 1);
-    expect(sideData.filter).toContain('blur(4px)');
+    expect(sideData.opacity).toBeGreaterThan(0.6);
+    expect(sideData.opacity).toBeLessThan(1);
+    expect(sideData.filter.includes('blur')).toBe(false);
   });
 
   test('3. Modal open, video source verification, and rapid ESC halt', async ({ page }) => {

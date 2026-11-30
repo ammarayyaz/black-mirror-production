@@ -236,7 +236,8 @@ test.describe('Tier 3: Pairwise Cross-Feature Interactions — Black Mirror Prod
 
     // 5. Slide 0 now has flanking blur or reduced opacity
     const visual0After = await getSlideVisualState(slide0);
-    expect(visual0After.opacity).toBeLessThanOrEqual(0.65);
+    // Design update: the previous card becomes a slightly faded side card (no blur)
+    expect(visual0After.opacity).toBeLessThan(1);
   });
 
   // =========================================================================

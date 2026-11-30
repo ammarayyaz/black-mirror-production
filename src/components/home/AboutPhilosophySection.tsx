@@ -1,4 +1,5 @@
 import React from 'react';
+import { StudioReel } from './StudioReel';
 
 interface ServiceItem {
   id: string;
@@ -37,10 +38,26 @@ const SERVICES_LIST: ServiceItem[] = [
 
 // Easy-to-understand facts about the studio (replaces technical stats).
 const STUDIO_FACTS = [
-  { tag: 'Where we are', title: 'Multan, Pakistan', desc: 'We film across Pakistan and travel abroad for projects when needed.' },
-  { tag: 'What we make', title: 'Ads & brand films', desc: 'TV commercials, social media videos, company stories and explainer videos.' },
-  { tag: 'How we work', title: 'One team, start to finish', desc: 'Idea, script, filming, editing and colour are all handled by us, so you deal with one team.' },
-  { tag: 'What you get', title: 'Ready-to-post videos', desc: 'Final videos prepared for TV, YouTube, Instagram and Facebook, in the sizes each one needs.' },
+  {
+    tag: 'Where we are',
+    title: 'Multan, Pakistan',
+    desc: "We're based in Pakistan, but our work isn't limited by geography. We collaborate with brands across different markets and travel wherever a project takes us.",
+  },
+  {
+    tag: 'What we make',
+    title: 'Commercials & Brand Films',
+    desc: 'We create digital video commercials, TVCs, brand documentaries and campaign films designed around the brand, its audience and the platforms where the content will live.',
+  },
+  {
+    tag: 'How we work',
+    title: 'One Team, From Start to Finish',
+    desc: 'We bring creative direction, production, cinematography and post-production together, keeping the entire process connected from the first idea to the final frame.',
+  },
+  {
+    tag: 'What you get',
+    title: 'Campaign-Ready Content',
+    desc: 'You get professionally produced films and campaign assets, prepared for their intended platforms, formats and distribution requirements.',
+  },
 ];
 
 export const AboutPhilosophySection: React.FC = () => {
@@ -53,16 +70,18 @@ export const AboutPhilosophySection: React.FC = () => {
         </div>
       </div>
 
+      <StudioReel />
+
       <div className="about-editorial-grid">
         <div className="about-narrative-col">
           <p className="editorial-lead">
-            Black Mirror Production is a commercial cinematography studio based in Multan, Pakistan, producing television commercials, brand documentaries, and high-impact digital films for visionary enterprises.
+            Black Mirror Production is a commercial production company based in Multan, Pakistan. We work with brands and businesses to create commercials, brand films and digital campaigns that help them present themselves at a higher level.
           </p>
           <p className="editorial-body">
-            Founded on the principle that commercial film must merge optical precision with visceral emotion, our directors and cinematographers craft visual narratives that elevate brands from commodity into legacy. Every frame is architected with intentional light, chiaroscuro contrast, and deliberate pacing.
+            For us, production is never just about picking up a camera and shooting something that looks good. Before we start, we want to understand the brand, what it's trying to communicate, who it's speaking to and what the final campaign needs to achieve. That's where the creative direction begins.
           </p>
           <p className="editorial-body">
-            From the expansive grounds of <strong>Green View Farmhouse</strong> to industrial automation facilities and high-fashion editorial releases, we oversee the full filmmaking arc: creative development, principal photography, DaVinci Resolve color mastering, and broadcast delivery.
+            From developing the concept and planning the shoot to filming, editing, colour grading and final delivery, we bring every stage together under one production team. Whether we're working on a fashion campaign, a product commercial or a brand documentary, the goal remains the same: create work that has a clear purpose and leaves a lasting impression.
           </p>
         </div>
 
