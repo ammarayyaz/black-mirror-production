@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Footer } from './components/common/Footer';
 import { ScrollToTop } from './components/common/ScrollToTop';
@@ -73,7 +73,12 @@ const AppContent: React.FC = () => {
   const [currentVideo, setCurrentVideo] = useState<string>(DEFAULT_REEL);
   const [isInquireOpen, setIsInquireOpen] = useState(false);
   const [isMuted, setIsMuted] = useState(false); // Hero tries to play with sound on landing
-  const [isDark, setIsDark] = useState(readInitialTheme);
+  // Start dark, as the pre-rendered HTML was rendered, so hydration matches;
+  // a saved light theme is applied before the first paint (layout effect).
+  const [isDark, setIsDark] = useState(true);
+  useLayoutEffect(() => {
+    if (!readInitialTheme()) setIsDark(false);
+  }, []);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
   const location = useLocation();
@@ -192,11 +197,19 @@ const AppContent: React.FC = () => {
   );
 };
 
+// Everything inside the router. The browser wraps it in BrowserRouter (below);
+// the build's pre-render step (src/entry-server.tsx) wraps it in StaticRouter.
+export const AppRoutes: React.FC = () => (
+  <>
+    <ScrollToTop />
+    <AppContent />
+  </>
+);
+
 export const App: React.FC = () => {
   return (
     <BrowserRouter>
-      <ScrollToTop />
-      <AppContent />
+      <AppRoutes />
     </BrowserRouter>
   );
 };

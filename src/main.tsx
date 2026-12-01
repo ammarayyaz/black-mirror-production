@@ -9,8 +9,16 @@ if (!rootElement) {
   throw new Error('Failed to find the root element');
 }
 
-ReactDOM.createRoot(rootElement).render(
+const app = (
   <React.StrictMode>
     <App />
   </React.StrictMode>
 );
+
+// Production pages arrive pre-rendered (scripts/prerender.mjs): attach to that
+// HTML instead of rebuilding it. The dev server sends an empty root.
+if (rootElement.hasChildNodes()) {
+  ReactDOM.hydrateRoot(rootElement, app);
+} else {
+  ReactDOM.createRoot(rootElement).render(app);
+}
