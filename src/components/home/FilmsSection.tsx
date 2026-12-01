@@ -6,6 +6,8 @@ interface FilmsSectionProps {
 }
 
 const N = WORKS.length;
+/** Arrows, dots, swiping and the counter only make sense with two or more films. */
+const MULTI = N > 1;
 const HIDDEN = 3; // |offset| at which a card is fully off-stage
 const DRAG_THRESHOLD = 60; // px of horizontal drag that changes the film
 
@@ -112,7 +114,7 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onOpenReel }) => {
 
   // Arrow keys move the carousel while it's on screen (not while typing or in a dialog).
   useEffect(() => {
-    if (!inView) return;
+    if (!inView || !MULTI) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
       const t = e.target as HTMLElement | null;
@@ -127,7 +129,7 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onOpenReel }) => {
 
   // Drag / swipe.
   const onPointerDown = (e: React.PointerEvent) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    if (!MULTI || (e.pointerType === 'mouse' && e.button !== 0)) return;
     drag.current = { x: e.clientX, id: e.pointerId, moved: false };
   };
   const onPointerMove = (e: React.PointerEvent) => {
@@ -177,7 +179,7 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onOpenReel }) => {
 
       <div
         ref={rootRef}
-        className="stack-carousel"
+        className={MULTI ? 'stack-carousel' : 'stack-carousel is-single'}
         data-carousel-container="true"
         role="region"
         aria-roledescription="carousel"
@@ -244,6 +246,7 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onOpenReel }) => {
           })}
         </div>
 
+        {MULTI && (<>
         <button
           type="button"
           className="stack-arrow stack-arrow--prev"
@@ -262,16 +265,20 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onOpenReel }) => {
         >
           <ArrowIcon dir="right" />
         </button>
+        </>)}
       </div>
 
       <div className="stack-info">
+        {MULTI && (
         <div className="stack-info-text" key={current.id} aria-live="polite">
           <span className="stack-counter">
             {String(active + 1).padStart(2, '0')} <span aria-hidden="true">/</span> {String(N).padStart(2, '0')}
           </span>
           <span className="sr-only">Now showing: {current.title}, {current.subtitle}</span>
         </div>
+        )}
 
+        {MULTI && (
         <div className="stack-dots" role="group" aria-label="Choose a film">
           {WORKS.map((w, i) => (
             <button
@@ -284,6 +291,7 @@ export const FilmsSection: React.FC<FilmsSectionProps> = ({ onOpenReel }) => {
             />
           ))}
         </div>
+        )}
 
         <button type="button" onClick={() => onOpenReel?.(current.videoSrc)} className="film-play-btn">
           <PlayIcon className="w-3.5 h-3.5" />

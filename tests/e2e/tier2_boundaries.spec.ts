@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import {
+  clickNav,
+  skipIfSingleFilm,
   expectZeroHorizontalOverflow,
   expectAntiSlopPalette,
   expectSingleActiveVideoDecoder,
@@ -53,7 +55,7 @@ test.describe('Tier 2: Boundaries & Edge Conditions — Black Mirror Production'
       await page.goto('/');
       const routes = ['/services', '/contact', '/', '/services', '/contact', '/'];
       for (const route of routes) {
-        await page.locator(`header a[href="${route}"]`).first().click();
+        await clickNav(page, route);
         await page.waitForTimeout(50); // Rapid succession
       }
       await expect(page).toHaveURL(/\/$/);
@@ -65,10 +67,10 @@ test.describe('Tier 2: Boundaries & Edge Conditions — Black Mirror Production'
 
     test('Browser back and forward history transitions operate deterministically', async ({ page }) => {
       await page.goto('/');
-      await page.locator('header a[href="/services"]').first().click();
+      await clickNav(page, '/services');
       await expect(page).toHaveURL(/\/services/);
 
-      await page.locator('header a[href="/contact"]').first().click();
+      await clickNav(page, '/contact');
       await expect(page).toHaveURL(/\/contact/);
 
       await page.goBack();
@@ -231,6 +233,7 @@ test.describe('Tier 2: Boundaries & Edge Conditions — Black Mirror Production'
   test.describe('4. Carousel Clamping & Interaction Stress', () => {
     test('Carousel clamps at boundaries: prev button disabled or clamped at slide 0', async ({ page }) => {
       await page.goto('/');
+      await skipIfSingleFilm(page);
       const prevBtn = page.locator('button[aria-label*="prev" i], button[data-carousel-prev="true"]').first();
       await expect(prevBtn).toBeVisible();
 
@@ -246,6 +249,7 @@ test.describe('Tier 2: Boundaries & Edge Conditions — Black Mirror Production'
 
     test('Rapid successive clicking on Next button executes smoothly without crashing', async ({ page }) => {
       await page.goto('/');
+      await skipIfSingleFilm(page);
       const nextBtn = page.locator('button[aria-label*="next" i], button[data-carousel-next="true"]').first();
       await expect(nextBtn).toBeVisible();
 
@@ -349,7 +353,8 @@ test.describe('Tier 2: Boundaries & Edge Conditions — Black Mirror Production'
       await playTrigger.click();
 
       // Click navigation link to /services
-      await page.locator('header a[href="/services"]').first().click({ force: true });
+      // The player covers the header (and phones hide it), so fire the link's click directly.
+      await page.locator('header nav a[href="/services"]').first().dispatchEvent('click');
       await expect(page).toHaveURL(/\/services/);
 
       // No background video should be playing on services page
@@ -361,8 +366,12 @@ test.describe('Tier 2: Boundaries & Edge Conditions — Black Mirror Production'
       const playTrigger = page.locator('button:has-text("Watch Reel"), button:has-text("Play"), button[aria-label*="play" i]').first();
       await playTrigger.click({ clickCount: 2, delay: 20 });
 
-      const modals = page.locator('[role="dialog"], .video-modal, [data-video-modal="true"]');
-      expect(await modals.count()).toBeLessThanOrEqual(1);
+      // Count player instances (the backdrop), not backdrop + inner dialog,
+      // and only once the player has had time to mount.
+      const players = page.locator('[data-video-modal="true"]');
+      await expect(players.first()).toBeVisible();
+      await page.waitForTimeout(300);
+      expect(await players.count()).toBe(1);
     });
   });
 });

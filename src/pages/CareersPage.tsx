@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ArrowUpRight, Briefcase, CheckCircle2, MapPin, Send } from 'lucide-react';
 import { CAREERS_EMAIL, OPEN_ROLES, WHY_JOIN, type Role } from '../data/careers';
 import { smoothScrollToId } from '../lib/smoothScroll';
+import { buildMailto, copyText, isValidEmail } from '../lib/forms';
 import { JobDetailsModal } from '../components/careers/JobDetailsModal';
 
 interface CareersPageProps {
@@ -9,7 +10,6 @@ interface CareersPageProps {
 }
 
 const GENERAL = 'General application';
-const EMAIL_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;
 const URL_RE = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i;
 
 type Field = 'name' | 'email' | 'portfolio' | 'message';
@@ -28,7 +28,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({ onShowToast }) => {
   const validate = (field: Field, value: string): string | undefined => {
     const v = value.trim();
     if (field === 'name' && v.length < 2) return 'Please enter your full name.';
-    if (field === 'email' && !EMAIL_RE.test(v)) return 'Please enter a valid email address, e.g. name@example.com.';
+    if (field === 'email' && !isValidEmail(v)) return 'Please enter a valid email address, e.g. name@example.com.';
     if (field === 'portfolio' && !URL_RE.test(v)) return 'Please add a link to your portfolio or showreel (YouTube, Vimeo, Drive, website…).';
     if (field === 'message' && v.length < 20) return 'Tell us a little about yourself (at least 20 characters).';
     return undefined;
@@ -44,9 +44,10 @@ export const CareersPage: React.FC<CareersPageProps> = ({ onShowToast }) => {
     smoothScrollToId('apply');
   };
 
-  const mailto = () => {
-    const subject = `Application: ${form.role} - ${form.name.trim()}`;
-    const body = [
+  const subject = () => `Application: ${form.role} - ${form.name.trim()}`;
+
+  const body = () =>
+    [
       `Name: ${form.name.trim()}`,
       `Email: ${form.email.trim()}`,
       form.phone.trim() ? `Phone: ${form.phone.trim()}` : '',
@@ -59,7 +60,13 @@ export const CareersPage: React.FC<CareersPageProps> = ({ onShowToast }) => {
     ]
       .filter((l, i, a) => l !== '' || a[i - 1] !== '')
       .join('\n');
-    return `mailto:${CAREERS_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+  const mailto = () => buildMailto(CAREERS_EMAIL, subject(), body());
+
+  // If no email app opened, the applicant can paste the application anywhere.
+  const copyApplication = async () => {
+    const ok = await copyText(`To: ${CAREERS_EMAIL}\nSubject: ${subject()}\n\n${body()}`);
+    onShowToast?.(ok ? 'Application copied. Paste it into an email and attach your CV.' : `Couldn't copy. Please email ${CAREERS_EMAIL}.`);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -142,7 +149,7 @@ export const CareersPage: React.FC<CareersPageProps> = ({ onShowToast }) => {
 
         {OPEN_ROLES.length === 0 ? (
           <div className="subpage-card careers-empty">
-            <Briefcase className="w-6 h-6 text-[var(--accent-blue)]" aria-hidden="true" />
+            <Briefcase className="w-6 h-6 text-[var(--accent)]" aria-hidden="true" />
             <div>
               <h3 className="careers-role-title">No open roles right now</h3>
               <p className="subpage-body">
@@ -197,16 +204,20 @@ export const CareersPage: React.FC<CareersPageProps> = ({ onShowToast }) => {
 
         {sent ? (
           <div role="status" aria-live="polite" className="subpage-card text-center space-y-4 py-12">
-            <CheckCircle2 className="w-8 h-8 mx-auto text-[var(--accent-blue)]" aria-hidden="true" />
+            <CheckCircle2 className="w-8 h-8 mx-auto text-[var(--accent)]" aria-hidden="true" />
             <h3 className="subpage-card-title">Almost done</h3>
             <p className="subpage-body max-w-md mx-auto">
-              Your email app opened with your application addressed to {CAREERS_EMAIL}. Attach your CV and press send.
+              Your email app should now be open with your application addressed to {CAREERS_EMAIL}. Attach your CV and
+              press send. Nothing opened? Copy the application and email it to us yourself.
             </p>
             <div className="pt-2 flex flex-wrap justify-center gap-3">
               <a href={mailto()} className="primary-editorial-btn">
                 <Send className="w-4 h-4" aria-hidden="true" />
                 <span>Open email again</span>
               </a>
+              <button type="button" className="ghost-editorial-btn subpage-ghost" onClick={copyApplication}>
+                Copy application
+              </button>
               <button
                 type="button"
                 className="ghost-editorial-btn subpage-ghost"

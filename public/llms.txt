@@ -1,0 +1,14 @@
+# Black Mirror Production
+
+> A Multan-based film production studio making commercials (DVCs), brand films, fashion films and documentaries for brands across South Punjab and Pakistan.
+
+## Pages
+
+- [Home](/): showreel, selected films, about the studio, vision and FAQ
+- [Services](/services): the studio's production disciplines and commercial services
+- [Careers](/careers): open roles and general applications
+- [Contact](/contact): start a project or ask a question
+
+## Contact
+
+- Email: [inquiries@blackmirrorpro.com](mailto:inquiries@blackmirrorpro.com)

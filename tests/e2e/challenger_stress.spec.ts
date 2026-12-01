@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import {
   expectZeroHorizontalOverflow,
   expectSingleActiveVideoDecoder,
+  skipIfSingleFilm,
 } from './helpers/test-helpers';
 
 test.describe('Empirical Challenger: Stress & Adversarial Suite', () => {
@@ -15,6 +16,7 @@ test.describe('Empirical Challenger: Stress & Adversarial Suite', () => {
       await page.waitForLoadState('domcontentloaded');
       const carousel = page.locator('[data-carousel-container="true"], [data-testid="project-carousel"]').first();
       await expect(carousel).toBeVisible();
+      await skipIfSingleFilm(page);
     });
 
     test('Active card scale is 1.0, side cards have optical blur(4px) and opacity ~0.5', async ({ page }) => {

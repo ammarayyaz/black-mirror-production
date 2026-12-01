@@ -22,13 +22,20 @@ const prefersLightVideo = (() => {
 
 export const FILM_SRC = prefersLightVideo ? '/media/gvfh-dvc-720.mp4' : '/media/gvfh-dvc-1080.mp4';
 
+/**
+ * Portfolio films. Each entry needs its own video. Add new films here as they
+ * are finished: with two or more, the carousel arrows, dots and swiping
+ * switch on by themselves.
+ */
 export const WORKS: Work[] = [
-  { id: 'expanse', client: 'Green View Farm House', title: 'Architectural Expanse', subtitle: 'Estate grounds & façade', still: '/media/project-still-1.jpg', videoSrc: FILM_SRC },
-  { id: 'living', client: 'Green View Farm House', title: 'Convergence & Living', subtitle: 'Amenities & poolside', still: '/media/project-still-2.jpg', videoSrc: FILM_SRC },
-  { id: 'twilight', client: 'Green View Farm House', title: 'Twilight Serenity', subtitle: 'Golden hour atmosphere', still: '/media/project-still-3.jpg', videoSrc: FILM_SRC },
-  { id: 'master-suite', client: 'Green View Farm House', title: 'Master Bedroom Suite', subtitle: 'Interiors & hospitality', still: '/media/project-still-4.jpg', videoSrc: FILM_SRC },
-  { id: 'poolside', client: 'Green View Farm House', title: 'Poolside Lifestyle', subtitle: 'Leisure & summer retreat', still: '/media/project-still-5.jpg', videoSrc: FILM_SRC },
-  { id: 'identity', client: 'Green View Farm House', title: 'Brand Identity Film', subtitle: 'Pool · living · green spaces', still: '/media/project-still-6.jpg', videoSrc: FILM_SRC },
+  {
+    id: 'gvfh',
+    client: 'Green View Farm House',
+    title: 'Green View Farm House',
+    subtitle: 'Digital video commercial · pool, living & green spaces',
+    still: '/media/project-still-1.webp',
+    videoSrc: FILM_SRC,
+  },
 ];
 
 /** Frames from the Green View shoot (06_Post Production/DVC/Assets), web-sized. */

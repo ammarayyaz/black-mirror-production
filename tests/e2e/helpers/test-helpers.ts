@@ -1,4 +1,29 @@
-import { Page, Locator, expect } from '@playwright/test';
+import { Page, Locator, expect, test } from '@playwright/test';
+
+/**
+ * Follows a main-menu link the way a visitor would: the header links on
+ * desktop, or the ☰ menu on phones and small tablets (where the header links
+ * are hidden).
+ */
+export async function clickNav(page: Page, path: string) {
+  const menuBtn = page.locator('.site-menu-btn');
+  if (await menuBtn.isVisible()) {
+    await menuBtn.click();
+    await page.locator(`#site-mobile-menu a[href="${path}"]`).first().click();
+  } else {
+    await page.locator(`header nav a[href="${path}"]`).first().click();
+  }
+}
+
+/**
+ * The Films section currently shows a single portfolio film. Tests of the
+ * multi-film carousel (arrows, swiping, side cards) skip until more films are
+ * added to WORKS, then run again on their own.
+ */
+export async function skipIfSingleFilm(page: Page) {
+  const cards = await page.locator('[data-carousel-card="true"]').count();
+  test.skip(cards < 2, 'Only one portfolio film for now; carousel tests resume when more films are added.');
+}
 
 /**
  * Verifies that the document layout has strictly 0 horizontal overflow.

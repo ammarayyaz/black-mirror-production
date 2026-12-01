@@ -364,7 +364,7 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({
           onClick={handleScrub}
           onKeyDown={handleScrubKey}
         >
-          <div className="video-progress-bar" id="progressBar" style={{ width: `${progress}%` }} />
+          <div className="video-progress-bar" id="progressBar" style={{ transform: `scaleX(${Math.min(Math.max(progress, 0), 100) / 100})` }} />
           <span className="video-time-bubble" id="timeBubble">{formatTime(currentTime)}</span>
         </div>
       </section>

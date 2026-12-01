@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { smoothScrollToId, smoothScrollToY } from '../../lib/smoothScroll';
+import { useNotchMorph } from '../../lib/useNotchMorph';
 
 interface SiteHeaderProps {
   isDark: boolean;
@@ -26,6 +27,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, o
   const [activeId, setActiveId] = useState<string | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const shellRef = useRef<HTMLSpanElement>(null);
+  useNotchMorph(headerRef, shellRef);
 
   // Solid glass bar once the page scrolls (always solid away from the hero).
   useEffect(() => {
@@ -34,9 +38,12 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, o
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
-        setIsScrolled(window.scrollY > 15);
-        // Past this point the bar shrinks into the top "notch".
-        setIsNotch(window.scrollY > 60);
+        const y = window.scrollY;
+        setIsScrolled(y > 15);
+        // Past this point the bar shrinks into the top "notch". The gap between
+        // the enter and exit points stops it flickering when scrolling slowly
+        // around the threshold.
+        setIsNotch((prev) => (prev ? y > 8 : y > 20));
         ticking = false;
       });
     };
@@ -93,7 +100,9 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, o
 
   // Home and the client portal open on a full-bleed image, so the bar starts clear there.
   const isPortal = pathname.startsWith('/portal');
-  const solid = !(isHome || isPortal) || isScrolled || menuOpen;
+  // On those pages the clear bar morphs straight into the notch: no
+  // full-width glass bar in between.
+  const solid = !(isHome || isPortal) || isNotch || menuOpen;
   const logoSrc = isDark || !solid ? '/brand/logo-white.png' : '/brand/logo-black.png';
 
   const sectionHref = (id: string) => (isHome ? `#${id}` : `/#${id}`);
@@ -146,7 +155,12 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, o
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <header className={`frame-header-bar site-header ${solid ? 'scrolled' : ''} ${isNotch && !menuOpen ? 'is-notch' : ''}`}>
+      <header
+        ref={headerRef}
+        className={`frame-header-bar site-header ${solid ? 'scrolled' : ''} ${isNotch && !menuOpen ? 'is-notch' : ''}`}
+      >
+        {/* The bar's visible backdrop; sized by a spring in useNotchMorph. */}
+        <span ref={shellRef} className="site-header-shell" aria-hidden="true" />
         <Link
           to="/"
           className="frame-brand-link site-header-logo"
@@ -159,7 +173,16 @@ export const SiteHeader: React.FC<SiteHeaderProps> = ({ isDark, onToggleTheme, o
             }
           }}
         >
-          <img src={logoSrc} alt="Black Mirror Production" className="h-7 w-auto object-contain" />
+          {/* The logo is the first big paint on most pages: size it and fetch it first. */}
+          <img
+            src={logoSrc}
+            alt="Black Mirror Production"
+            className="h-7 w-auto object-contain"
+            width={97}
+            height={28}
+            fetchPriority="high"
+            decoding="async"
+          />
         </Link>
 
         <nav className="frame-nav-menu site-header-nav" aria-label="Primary">

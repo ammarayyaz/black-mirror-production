@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { Eye, EyeOff, Info, Lock, User } from 'lucide-react';
 import { STUDIO_INFO } from '../data/studio';
+import { isValidEmail } from '../lib/forms';
 
-const EMAIL_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;
 
 /**
  * Client portal sign-in. The portal itself isn't built yet: this page has the
@@ -18,7 +18,7 @@ export const PortalLoginPage: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!EMAIL_RE.test(email.trim())) {
+    if (!isValidEmail(email)) {
       setError({ field: 'email', msg: 'Please enter the email address your project is under.' });
       document.getElementById('portal-email')?.focus();
       return;
@@ -38,7 +38,7 @@ export const PortalLoginPage: React.FC = () => {
       <img src="/media/shots/shot-06.jpg" alt="" aria-hidden="true" className="portal-bg" />
 
       <div className="portal-inner">
-        <img src="/brand/logo-white.png" alt="Black Mirror Production" className="portal-logo" />
+        <img src="/brand/logo-white.png" alt="Black Mirror Production" className="portal-logo" width={1060} height={307} />
         <h1 className="sr-only">Client portal sign in</h1>
 
         {notice && (

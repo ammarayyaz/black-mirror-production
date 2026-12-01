@@ -1,17 +1,14 @@
-﻿import React, { useState } from 'react';
-import { PageLoader } from '../components/common/PageLoader';
+import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Mail, MapPin, Send, CheckCircle2, Clock } from 'lucide-react';
 import { SOCIAL_LINKS, STUDIO_INFO } from '../data/studio';
+import { EMAIL_PATTERN, buildMailto, copyText, isValidEmail } from '../lib/forms';
 
 interface ContactPageProps {
   onShowToast?: (msg: string) => void;
 }
 
 const SERVICES = ['DVC Commercials', 'Brand Documentary', 'Production Documentary', 'Explainer Videos'];
-// Requires a dotted domain with a 2+ letter TLD (rejects e.g. "name@domain").
-const EMAIL_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)*\.[a-zA-Z]{2,}$/;
-const EMAIL_PATTERN = '[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9\\-]+(\\.[a-zA-Z0-9\\-]+)*\\.[a-zA-Z]{2,}';
 const EMPTY = { name: '', email: '', service: SERVICES[0], message: '' };
 
 type Field = 'name' | 'email' | 'message';
@@ -28,7 +25,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onShowToast }) => {
 
   const validateField = (field: Field, value: string): string | undefined => {
     if (field === 'name' && value.trim().length < 2) return 'Please enter your name (at least 2 characters).';
-    if (field === 'email' && !EMAIL_RE.test(value.trim())) return 'Please enter a valid email address, e.g. name@company.com.';
+    if (field === 'email' && !isValidEmail(value)) return 'Please enter a valid email address, e.g. name@company.com.';
     if (field === 'message' && value.trim().length < 10) return 'Tell us a little more about the project (at least 10 characters).';
     return undefined;
   };
@@ -46,8 +43,16 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onShowToast }) => {
 
   const mailtoHref = () => {
     const subject = `Commercial inquiry: ${formData.service} - ${formData.name.trim()}`;
-    const body = `Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\nService: ${formData.service}\n\n${formData.message.trim()}`;
-    return `mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    return buildMailto(STUDIO_INFO.email, subject, messageBody());
+  };
+
+  const messageBody = () =>
+    `Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\nService: ${formData.service}\n\n${formData.message.trim()}`;
+
+  // If no email app opened, the visitor can paste the message anywhere.
+  const copyMessage = async () => {
+    const ok = await copyText(`To: ${STUDIO_INFO.email}\n\n${messageBody()}`);
+    onShowToast?.(ok ? 'Message copied. Paste it into an email to us.' : `Couldn't copy. Please email ${STUDIO_INFO.email}.`);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -93,8 +98,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onShowToast }) => {
           Inquire about commercial production availability, television rates, or campaign consultations.
         </p>
       </header>
-
-      <PageLoader label="Loading contact page" />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <aside className="subpage-card space-y-6" aria-label="Studio details">
@@ -150,7 +153,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onShowToast }) => {
         <div className="lg:col-span-2">
           {submitted ? (
             <div role="status" aria-live="polite" className="subpage-card text-center space-y-4 py-12">
-              <CheckCircle2 className="w-8 h-8 mx-auto text-[var(--accent-blue)]" aria-hidden="true" />
+              <CheckCircle2 className="w-8 h-8 mx-auto text-[var(--accent)]" aria-hidden="true" />
               <h2 className="subpage-card-title">Inquiry Received</h2>
               <p className="subpage-body max-w-md mx-auto">
                 We've opened your email app with the brief addressed to {STUDIO_INFO.email}. Press send there and the production desk will reply within one working day.
@@ -160,11 +163,14 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onShowToast }) => {
                   <Mail className="w-4 h-4" aria-hidden="true" />
                   <span>Open email again</span>
                 </a>
+                <button type="button" onClick={copyMessage} className="ghost-editorial-btn subpage-ghost">
+                  Copy message
+                </button>
                 <button
                   type="button"
                   onClick={() => {
                     setSubmitted(false);
-                    setFormData(EMPTY);
+                    setFormData({ ...EMPTY, service: initialService });
                   }}
                   className="ghost-editorial-btn subpage-ghost"
                 >
@@ -200,7 +206,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ onShowToast }) => {
                     value={formData.email}
                     onChange={(e) => {
                       const val = e.target.value;
-                      e.target.setCustomValidity(val && !EMAIL_RE.test(val.trim()) ? 'Please enter a valid email address' : '');
+                      e.target.setCustomValidity(val && !isValidEmail(val) ? 'Please enter a valid email address' : '');
                       update('email', val);
                     }}
                     placeholder="you@company.com"

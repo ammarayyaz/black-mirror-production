@@ -16,13 +16,10 @@
   },
   "dependencies": {
     "animejs": "^4.5.0",
-    "clsx": "^2.1.1",
-    "embla-carousel-react": "^8.6.0",
     "lucide-react": "^1.72.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router-dom": "^7.1.5",
-    "tailwind-merge": "^3.0.0"
+    "react-router-dom": "^7.1.5"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",

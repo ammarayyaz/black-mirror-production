@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import {
+  clickNav,
   expectZeroHorizontalOverflow,
   expectAntiSlopPalette,
   expectNoEmojis,
@@ -24,21 +25,23 @@ test.describe('Tier 4: Real-World Client Workloads — Black Mirror Production',
     await expectNoEmDashes(page);
 
     // Step 2: Explore Works & Carousel
-    const exploreCta = page.getByRole('link', { name: /explore works|view showcase|works/i }).first();
+    const exploreCta = page.getByRole('button', { name: /explore films/i }).first();
     await exploreCta.click();
     await page.waitForTimeout(400);
 
     const carousel = page.locator('[data-carousel-container="true"], .embla__viewport, [data-testid="project-carousel"]').first();
     await expect(carousel).toBeVisible();
 
-    // Verify Green View Farmhouse DVC project card exists
-    const gvfhCard = page.locator('text=/green view farmhouse|gvfh/i').first();
+    // Verify the Green View Farm House film card exists
+    const gvfhCard = page.locator('.stack-card-title', { hasText: /green view farm ?house/i }).first();
     await expect(gvfhCard).toBeVisible();
 
-    // Advance carousel
+    // Advance carousel (only when there is more than one film)
     const nextBtn = page.locator('button[aria-label*="next" i], button[data-carousel-next="true"]').first();
-    await nextBtn.click();
-    await page.waitForTimeout(600);
+    if (await nextBtn.isVisible()) {
+      await nextBtn.click();
+      await page.waitForTimeout(600);
+    }
 
     // Step 3: Watch Commercial Reel
     const playTrigger = page.locator('button:has-text("Watch Reel"), button:has-text("Play"), button[aria-label*="play" i]').first();
@@ -66,7 +69,7 @@ test.describe('Tier 4: Real-World Client Workloads — Black Mirror Production',
     await expect(aboutHeading).toBeVisible();
 
     // Step 5: Navigate to Services Page
-    await page.locator('header a[href="/services"]').first().click();
+    await clickNav(page, '/services');
     await expect(page).toHaveURL(/\/services/);
     await expect(page.getByRole('heading', { name: /dvc commercial/i }).first()).toBeVisible();
     await expect(page.getByRole('heading', { name: /brand documentary/i }).first()).toBeVisible();
@@ -241,6 +244,8 @@ test.describe('Tier 4: Real-World Client Workloads — Black Mirror Production',
   test('Scenario 5: Technical Agency Producer Workflow & Specification Audit', async ({ page }) => {
     // 1. Audit Services specifications
     await page.goto('/services');
+    // Pages load their code on demand: wait for the page itself, not the placeholder.
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     const pageText = await page.locator('body').innerText();
     expect(pageText).toMatch(/4k|prores|davinci|deliverables|dvc/i);
 

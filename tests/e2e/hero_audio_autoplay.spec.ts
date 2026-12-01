@@ -22,8 +22,8 @@ test.describe('Hero Section Automatic Audio Playback on Landing', () => {
       readyState: v.readyState,
     }));
 
-    // Video must reference GVFH - DVC.mp4
-    expect(videoState.src).toMatch(/GVFH.*DVC\.mp4/i);
+    // Video must be the Green View film (720p on phones, 1080p otherwise)
+    expect(videoState.src).toMatch(/gvfh-dvc-(720|1080)\.mp4/i);
 
     // CRITICAL: Sound must automatically be UNMUTED on landing
     expect(videoState.muted, 'Hero video should automatically be unmuted on landing').toBe(false);
@@ -37,13 +37,6 @@ test.describe('Hero Section Automatic Audio Playback on Landing', () => {
     // Verify animated sound wave bars are displayed
     const soundWave = page.locator('#soundToggleBtn .nav-sound-wave');
     await expect(soundWave).toBeVisible();
-
-    // Verify LeftNavbar sound button is also unmuted on desktop (> 768px)
-    const isDesktop = (page.viewportSize()?.width || 0) > 768;
-    if (isDesktop) {
-      const leftSoundWave = page.locator('#leftSoundToggleBtn .nav-sound-wave');
-      await expect(leftSoundWave).toBeVisible();
-    }
   });
 
   test('Sound toggle button mutes and unmutes hero audio', async ({ page }) => {

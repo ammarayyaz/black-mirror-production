@@ -1,13 +1,18 @@
 import { test, expect } from '@playwright/test';
+import { skipIfSingleFilm } from './helpers/test-helpers';
+
+// The Green View film is served as web-optimised encodes: gvfh-dvc-720.mp4 on
+// phones and gvfh-dvc-1080.mp4 everywhere else.
+const FILM_RE = /gvfh-dvc-(720|1080)\.mp4/i;
 
 test.describe('Challenger 2: Media Streaming & Modal Decoder Lifecycle', () => {
 
-  test('1. GVFH - DVC.mp4 range request and poster-gvfh.webp rendering', async ({ page }) => {
+  test('1. Green View film request and poster-gvfh.webp rendering', async ({ page }) => {
     let mediaRequested = false;
 
-    // Intercept network requests to verify video request & Range header
+    // Intercept network requests to verify the film is requested
     page.on('request', (req) => {
-      if (req.url().includes('GVFH%20-%20DVC.mp4') || req.url().includes('GVFH%20-%20DVC')) {
+      if (FILM_RE.test(req.url())) {
         mediaRequested = true;
       }
     });
@@ -20,11 +25,11 @@ test.describe('Challenger 2: Media Streaming & Modal Decoder Lifecycle', () => {
     await expect(poster).toBeAttached();
 
     // Verify video element in active card
-    const video = page.locator('video[src*="GVFH - DVC.mp4"]').first();
+    const video = page.locator('#heroVideo');
     await expect(video).toBeAttached();
 
     const videoSrc = await video.evaluate((v: HTMLVideoElement) => v.currentSrc || v.src);
-    expect(videoSrc).toMatch(/GVFH%20-%20DVC\.mp4|GVFH\s*-\s*DVC\.mp4/i);
+    expect(videoSrc).toMatch(FILM_RE);
 
     // Verify video poster attribute
     const posterAttr = await video.getAttribute('poster');
@@ -40,6 +45,7 @@ test.describe('Challenger 2: Media Streaming & Modal Decoder Lifecycle', () => {
     await page.goto('/');
     await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(500);
+    await skipIfSingleFilm(page);
 
     const slides = page.locator('[data-carousel-card="true"]');
     expect(await slides.count()).toBeGreaterThanOrEqual(3);
@@ -91,7 +97,7 @@ test.describe('Challenger 2: Media Streaming & Modal Decoder Lifecycle', () => {
     const modalVideo = modal.locator('video');
     await expect(modalVideo).toBeVisible();
     const modalSrc = await modalVideo.evaluate((v: HTMLVideoElement) => v.currentSrc || v.src);
-    expect(modalSrc).toMatch(/GVFH%20-%20DVC\.mp4/i);
+    expect(modalSrc).toMatch(FILM_RE);
 
     // Press Escape to dismiss
     await page.keyboard.press('Escape');
@@ -133,8 +139,13 @@ test.describe('Challenger 2: Media Streaming & Modal Decoder Lifecycle', () => {
     const modal = page.locator('[data-video-modal="true"], .video-modal').first();
     await expect(modal).toBeVisible();
 
-    // Click backdrop overlay outside dialog content (y=400, x=50, safely below header and left of dialog)
-    await page.mouse.click(50, 400);
+    // Click the backdrop outside the player. On phones the player spans the full
+    // width, so use the bottom-left corner, which is backdrop at every size.
+    // The player ignores backdrop clicks in its first 0.4 s (so a double-click on
+    // "Watch Reel" doesn't instantly close it); wait like a real visitor would.
+    await page.waitForTimeout(500);
+    const vh = page.viewportSize()?.height ?? 600;
+    await page.mouse.click(4, vh - 4);
 
     await expect(modal).toBeHidden({ timeout: 2000 });
     expect(await page.locator('.video-modal').count()).toBe(0);

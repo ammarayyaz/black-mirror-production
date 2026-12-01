@@ -9,8 +9,9 @@ export const Footer: React.FC = () => {
       <div className="site-footer-inner">
         <div className="site-footer-brand">
           <Link to="/" aria-label="Black Mirror Production — home" className="site-footer-logo">
-            <img src="/brand/logo-white.png" alt="" className="logo-on-dark h-6 w-auto" width={96} height={24} />
-            <img src="/brand/logo-black.png" alt="" className="logo-on-light h-6 w-auto" width={96} height={24} />
+            {/* 1060x307 artwork shown 24px tall: 83x24 keeps its true shape. */}
+            <img src="/brand/logo-white.png" alt="" className="logo-on-dark h-6 w-auto" width={83} height={24} />
+            <img src="/brand/logo-black.png" alt="" className="logo-on-light h-6 w-auto" width={83} height={24} />
           </Link>
           <p className="site-footer-motto">{TAGLINE}</p>
           <p className="site-footer-tagline">{ALT_TAGLINES.summary}</p>

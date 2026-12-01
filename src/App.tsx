@@ -1,14 +1,16 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useRef, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { Footer } from './components/common/Footer';
 import { ScrollToTop } from './components/common/ScrollToTop';
 import { SiteHeader } from './components/common/SiteHeader';
 import { HomePage } from './pages/HomePage';
-import { ServicesPage } from './pages/ServicesPage';
-import { ContactPage } from './pages/ContactPage';
-import { NotFoundPage } from './pages/NotFoundPage';
-import { CareersPage } from './pages/CareersPage';
-import { PortalLoginPage } from './pages/PortalLoginPage';
+
+// Other pages load on demand, so the home page doesn't download their code.
+const ServicesPage = lazy(() => import('./pages/ServicesPage').then((m) => ({ default: m.ServicesPage })));
+const ContactPage = lazy(() => import('./pages/ContactPage').then((m) => ({ default: m.ContactPage })));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
+const CareersPage = lazy(() => import('./pages/CareersPage').then((m) => ({ default: m.CareersPage })));
+const PortalLoginPage = lazy(() => import('./pages/PortalLoginPage').then((m) => ({ default: m.PortalLoginPage })));
 import { InquireModal } from './components/modals/InquireModal';
 import { LightboxModal } from './components/modals/LightboxModal';
 import { ToastNotification } from './components/common/ToastNotification';
@@ -116,6 +118,8 @@ const AppContent: React.FC = () => {
       />
 
       <div className="flex-1 w-full route-enter" id="main-content" tabIndex={-1} key={location.pathname}>
+        {/* Full-height placeholder while a page's code loads, so the footer doesn't jump up. */}
+        <Suspense fallback={<div className="min-h-[100dvh]" aria-busy="true" />}>
         <Routes>
           <Route
             path="/"
@@ -137,6 +141,7 @@ const AppContent: React.FC = () => {
           <Route path="/portal/login" element={<PortalLoginPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
+        </Suspense>
       </div>
 
       {/* The client portal is a full-screen page with no footer. */}

@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useDialog } from '../../lib/useDialog';
 import { STUDIO_INFO } from '../../data/studio';
+import { buildMailto, copyText, isValidEmail } from '../../lib/forms';
 
 interface InquireModalProps {
   isOpen: boolean;
@@ -17,16 +18,44 @@ const SCOPES: Record<string, string> = {
 };
 
 const EMPTY = { name: '', email: '', scope: 'commercial', timeline: '', details: '' };
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 type Errors = Partial<Record<'name' | 'email', string>>;
 
 export const InquireModal: React.FC<InquireModalProps> = ({ isOpen, onClose, onShowToast }) => {
   const [formData, setFormData] = useState(EMPTY);
   const [errors, setErrors] = useState<Errors>({});
+  // After sending, keep the brief on screen: if no email app opened, the
+  // visitor can still copy it instead of losing what they typed.
+  const [sent, setSent] = useState(false);
   const dialogRef = useDialog<HTMLDivElement>(isOpen);
 
+  // However the dialog closes (button, backdrop, Escape), start fresh next time
+  // once an inquiry has been sent. Unsent drafts are kept.
+  useEffect(() => {
+    if (!isOpen && sent) {
+      setSent(false);
+      setFormData(EMPTY);
+    }
+  }, [isOpen, sent]);
+
   if (!isOpen) return null;
+
+  const scopeLabel = SCOPES[formData.scope] || formData.scope;
+  const subject = `Production inquiry: ${scopeLabel} - ${formData.name.trim()}`;
+  const body = [
+    `Name / company: ${formData.name.trim()}`,
+    `Email: ${formData.email.trim()}`,
+    `Discipline: ${scopeLabel}`,
+    `Timeline: ${formData.timeline.trim() || 'Not specified'}`,
+    '',
+    formData.details.trim() || '(No additional details)',
+  ].join('\n');
+  const mailto = buildMailto(STUDIO_INFO.email, subject, body);
+
+  const copyBrief = async () => {
+    const ok = await copyText(`To: ${STUDIO_INFO.email}\nSubject: ${subject}\n\n${body}`);
+    onShowToast(ok ? 'Inquiry copied. Paste it into an email to us.' : `Couldn't copy. Please email ${STUDIO_INFO.email}.`);
+  };
 
   const update = (field: keyof typeof EMPTY, value: string) => {
     setFormData((f) => ({ ...f, [field]: value }));
@@ -36,7 +65,7 @@ export const InquireModal: React.FC<InquireModalProps> = ({ isOpen, onClose, onS
   const validate = (): Errors => {
     const errs: Errors = {};
     if (formData.name.trim().length < 2) errs.name = 'Please enter your name or company.';
-    if (!EMAIL_RE.test(formData.email.trim())) errs.email = 'Please enter a valid email address, e.g. name@company.com.';
+    if (!isValidEmail(formData.email)) errs.email = 'Please enter a valid email address, e.g. name@company.com.';
     return errs;
   };
 
@@ -50,21 +79,9 @@ export const InquireModal: React.FC<InquireModalProps> = ({ isOpen, onClose, onS
       return;
     }
 
-    const scope = SCOPES[formData.scope] || formData.scope;
-    const subject = `Production inquiry: ${scope} — ${formData.name.trim()}`;
-    const body = [
-      `Name / company: ${formData.name.trim()}`,
-      `Email: ${formData.email.trim()}`,
-      `Discipline: ${scope}`,
-      `Timeline: ${formData.timeline.trim() || 'Not specified'}`,
-      '',
-      formData.details.trim() || '(No additional details)',
-    ].join('\n');
-
-    window.location.href = `mailto:${STUDIO_INFO.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = mailto;
     onShowToast('Your email app is opening with the inquiry ready to send.');
-    setFormData(EMPTY);
-    onClose();
+    setSent(true);
   };
 
   const fieldClass = (key: keyof Errors) => (errors[key] ? 'has-error' : '');
@@ -93,6 +110,29 @@ export const InquireModal: React.FC<InquireModalProps> = ({ isOpen, onClose, onS
           </button>
         </div>
 
+        {sent ? (
+          <div className="inquire-sent" role="status" aria-live="polite">
+            <h3 className="inquire-sent-title">Almost there</h3>
+            <p className="inquire-sent-text">
+              Your email app should now be open with this brief addressed to <strong>{STUDIO_INFO.email}</strong>. Press
+              send there.
+            </p>
+            <p className="inquire-sent-text">
+              Nothing opened? Copy the brief and paste it into any email to <strong>{STUDIO_INFO.email}</strong>.
+            </p>
+            <div className="modal-actions">
+              <button type="button" className="btn-cancel" onClick={onClose}>
+                Done
+              </button>
+              <button type="button" className="btn-cancel" onClick={copyBrief}>
+                Copy brief
+              </button>
+              <a href={mailto} className="btn-submit">
+                <span>Open email again</span>
+              </a>
+            </div>
+          </div>
+        ) : (
         <form className="modal-form" id="inquireForm" onSubmit={handleSubmit} noValidate>
           <div className={`form-group ${fieldClass('name')}`}>
             <label htmlFor="clientName">Name or company <span aria-hidden="true">*</span></label>
@@ -125,7 +165,7 @@ export const InquireModal: React.FC<InquireModalProps> = ({ isOpen, onClose, onS
               aria-describedby={errors.email ? 'clientEmail-error' : undefined}
               onChange={(e) => update('email', e.target.value)}
               onBlur={() => {
-                if (formData.email && !EMAIL_RE.test(formData.email.trim())) {
+                if (formData.email && !isValidEmail(formData.email)) {
                   setErrors((er) => ({ ...er, email: 'Please enter a valid email address, e.g. name@company.com.' }));
                 }
               }}
@@ -177,6 +217,7 @@ export const InquireModal: React.FC<InquireModalProps> = ({ isOpen, onClose, onS
             </button>
           </div>
         </form>
+        )}
       </div>
     </div>
   );

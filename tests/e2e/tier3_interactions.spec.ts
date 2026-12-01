@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import {
+  clickNav,
+  skipIfSingleFilm,
   expectZeroHorizontalOverflow,
   expectAntiSlopPalette,
   getSlideVisualState,
@@ -75,7 +77,7 @@ test.describe('Tier 3: Pairwise Cross-Feature Interactions — Black Mirror Prod
     await page.goto('/');
 
     // 1. Navigate to Services
-    await page.locator('header a[href="/services"]').first().click();
+    await clickNav(page, '/services');
     await expect(page).toHaveURL(/\/services/);
 
     // 2. Verify all 4 disciplines are present
@@ -85,13 +87,8 @@ test.describe('Tier 3: Pairwise Cross-Feature Interactions — Black Mirror Prod
     await expect(page.getByRole('heading', { name: /explainer videos/i }).first()).toBeVisible();
 
     // 3. Click DVC Commission / Inquire CTA
-    const dvcCard = page.locator('article:has-text("DVC"), div:has-text("DVC Commercials")').first();
-    const dvcCta = dvcCard.locator('a[href*="/contact"], button:has-text("Inquire"), button:has-text("Start"), a:has-text("Inquire")').first();
-    if (await dvcCta.count() > 0) {
-      await dvcCta.click();
-    } else {
-      await page.locator('a[href="/contact"]').first().click();
-    }
+    // Each service card links to the contact form with its service preselected.
+    await page.locator(`a[href="/contact?service=${encodeURIComponent('DVC Commercials')}"]`).first().click();
 
     // 4. Assert URL is /contact
     await expect(page).toHaveURL(/\/contact/);
@@ -175,21 +172,13 @@ test.describe('Tier 3: Pairwise Cross-Feature Interactions — Black Mirror Prod
     const faqSection = page.locator('section:has-text("FAQ")').first();
     await expect(faqSection).toBeVisible();
 
-    // 2. Expand first FAQ item
-    const firstTrigger = faqSection.locator('button, [data-accordion-trigger="true"]').first();
-    if (await firstTrigger.count() > 0) {
-      await firstTrigger.click();
-      const expanded = await firstTrigger.getAttribute('aria-expanded');
-      expect(expanded).toBe('true');
-
-      // Expand second item
-      const secondTrigger = faqSection.locator('button, [data-accordion-trigger="true"]').nth(1);
-      if (await secondTrigger.count() > 0) {
-        await secondTrigger.click();
-        const secondExpanded = await secondTrigger.getAttribute('aria-expanded');
-        expect(secondExpanded).toBe('true');
-      }
-    }
+    // 2. The first question starts open (by design); opening the second
+    //    closes the first, as an accordion should.
+    const triggers = page.locator('#faqs .faq-trigger-btn');
+    await expect(triggers.first()).toHaveAttribute('aria-expanded', 'true');
+    await triggers.nth(1).click();
+    await expect(triggers.nth(1)).toHaveAttribute('aria-expanded', 'true');
+    await expect(triggers.first()).toHaveAttribute('aria-expanded', 'false');
 
     // 3. Scroll to Footer
     const footer = page.locator('footer');
@@ -216,9 +205,10 @@ test.describe('Tier 3: Pairwise Cross-Feature Interactions — Black Mirror Prod
     await page.goto('/');
 
     // 1. Click Hero CTA
-    const exploreBtn = page.getByRole('link', { name: /explore works|view showcase|works/i }).first();
+    const exploreBtn = page.getByRole('button', { name: /explore films/i }).first();
     await exploreBtn.click();
     await page.waitForTimeout(300);
+    await skipIfSingleFilm(page);
 
     // 2. Carousel enters view
     const carousel = page.locator('[data-carousel-container="true"], .embla__viewport, [data-testid="project-carousel"]').first();
@@ -273,16 +263,14 @@ test.describe('Tier 3: Pairwise Cross-Feature Interactions — Black Mirror Prod
   test('Flow H: Services Discipline CTA Deep-Link to Contact Quote', async ({ page }) => {
     await page.goto('/services');
 
-    // 1. Find Brand Documentary card
-    const brandDocCard = page.locator('article:has-text("Brand Documentary"), div:has-text("Brand Documentary")').first();
-    await expect(brandDocCard).toBeVisible();
+    // 1. The Brand Documentary card's enquiry link
+    const inquireBtn = page.locator(`a[href="/contact?service=${encodeURIComponent('Brand Documentary')}"]`).first();
+    await expect(inquireBtn).toBeVisible();
 
-    // 2. Click Brand Documentary inquire button
-    const inquireBtn = brandDocCard.locator('a[href*="/contact"], button:has-text("Inquire"), a:has-text("Inquire")').first();
-    if (await inquireBtn.count() > 0) {
-      await inquireBtn.click();
-      await expect(page).toHaveURL(/\/contact/);
-    }
+    // 2. It opens the contact form with that service already chosen
+    await inquireBtn.click();
+    await expect(page).toHaveURL(/\/contact/);
+    await expect(page.locator('select[name="service"]')).toHaveValue('Brand Documentary');
   });
 
   // =========================================================================

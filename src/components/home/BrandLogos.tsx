@@ -7,6 +7,9 @@ export interface BrandItem {
   lightLogo: string;
   /** Logo shown on dark backgrounds. */
   darkLogo: string;
+  /** Natural pixel size, so the browser reserves space before the logo loads. */
+  w: number;
+  h: number;
   className?: string;
 }
 
@@ -18,6 +21,8 @@ export const BRANDS_LIST: BrandItem[] = [
     lightLogo: '/brands/green-view.png',
     darkLogo: '/brands/green-view-white.png',
     className: 'img-gv',
+    w: 247,
+    h: 185,
   },
   {
     id: 'mg',
@@ -25,6 +30,8 @@ export const BRANDS_LIST: BrandItem[] = [
     lightLogo: '/brands/mg-apparel.png',
     darkLogo: '/brands/mg-apparel-white.png',
     className: 'img-mg',
+    w: 947,
+    h: 711,
   },
   {
     id: 'raiment',
@@ -32,12 +39,14 @@ export const BRANDS_LIST: BrandItem[] = [
     lightLogo: '/brands/raiment61.png',
     darkLogo: '/brands/raiment61-white.png',
     className: 'img-raiment',
+    w: 2000,
+    h: 250,
   },
 ];
 
 export const BrandMark: React.FC<{ brand: BrandItem }> = ({ brand }) => (
   <div className="brand-item" title={brand.name}>
-    <img src={brand.lightLogo} alt={brand.name} className={`brand-logo logo-light ${brand.className || ''}`} loading="lazy" />
-    <img src={brand.darkLogo} alt={brand.name} className={`brand-logo logo-dark ${brand.className || ''}`} loading="lazy" />
+    <img src={brand.lightLogo} alt={brand.name} className={`brand-logo logo-light ${brand.className || ''}`} width={brand.w} height={brand.h} loading="lazy" decoding="async" />
+    <img src={brand.darkLogo} alt={brand.name} className={`brand-logo logo-dark ${brand.className || ''}`} width={brand.w} height={brand.h} loading="lazy" decoding="async" />
   </div>
 );
