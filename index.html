@@ -59,7 +59,17 @@
     </script>
     <meta name="theme-color" content="#141417" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="preload" as="image" href="/media/poster-gvfh.webp" />
+    <script>
+      // The hero poster only appears on the home page: don't make other pages
+      // (portal, services, careers…) download it before their own content.
+      if (location.pathname === '/') {
+        var heroPoster = document.createElement('link');
+        heroPoster.rel = 'preload';
+        heroPoster.as = 'image';
+        heroPoster.href = '/media/poster-gvfh.webp';
+        document.head.appendChild(heroPoster);
+      }
+    </script>
     <!-- The header logo is the largest thing painted first on phones: fetch it right away. -->
     <link rel="preload" as="image" href="/brand/logo-white.png" fetchpriority="high" />
     <script>
