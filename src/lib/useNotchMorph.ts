@@ -26,7 +26,7 @@ type Item = {
 };
 
 const STIFFNESS = 280;
-const DAMPING = 14; // ~0.42 damping ratio: a lively, rubbery double bounce
+const DAMPING = 22; // ~0.66 damping ratio: one soft overshoot, then settles
 const RM_STIFFNESS = 700;
 const RM_DAMPING = 53; // critically damped for reduced motion
 
@@ -51,7 +51,7 @@ export function useNotchMorph(
     const shellEl = shellRef.current;
     if (shellEl) {
       // Stretch: the faster the width changes, the deeper the pill hangs.
-      const stretch = Math.min(Math.abs(s.vw) * 0.006, 10);
+      const stretch = Math.min(Math.abs(s.vw) * 0.004, 6);
       shellEl.style.width = `${s.w}px`;
       shellEl.style.height = `${s.h + stretch}px`;
     }
