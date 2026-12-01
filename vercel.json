@@ -6,11 +6,11 @@
   "outputDirectory": "dist",
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/services", "destination": "/index.html" },
-    { "source": "/contact", "destination": "/index.html" },
-    { "source": "/careers", "destination": "/index.html" },
-    { "source": "/portal", "destination": "/index.html" },
-    { "source": "/portal/login", "destination": "/index.html" }
+    { "source": "/services", "destination": "/services.html" },
+    { "source": "/contact", "destination": "/contact.html" },
+    { "source": "/careers", "destination": "/careers.html" },
+    { "source": "/portal", "destination": "/portal/login.html" },
+    { "source": "/portal/login", "destination": "/portal/login.html" }
   ],
   "headers": [
     {

@@ -246,10 +246,10 @@ export const EditorialHero: React.FC<EditorialHeroProps> = ({
         <div className="frame-center-content" id="frameCenterContent">
           <span className="frame-kicker-tag">DIGITAL VIDEO COMMERCIALS / CINEMATOGRAPHY</span>
           {/* Both visible lines form the heading, so search engines read
-              "Black Mirror Production Studio", not just "Black Mirror". */}
+              "Black Mirror Production House", not just "Black Mirror". */}
           <h1 className="frame-title-wrap" id="frameHeadline">
             <span className="frame-title-discover font-display font-semibold tracking-tight">BLACK MIRROR</span>{' '}
-            <span className="frame-author-name">PRODUCTION STUDIO</span>
+            <span className="frame-author-name">PRODUCTION HOUSE</span>
           </h1>
         </div>
 
