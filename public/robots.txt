@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /portal
 
-Sitemap: https://black-mirror-production.vercel.app/sitemap.xml
+Sitemap: https://www.blackmirrorpro.com/sitemap.xml

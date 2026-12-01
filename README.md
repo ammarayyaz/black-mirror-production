@@ -32,9 +32,20 @@ Or connect this repository by hand:
 
 ### Custom domain
 
-In the Vercel project: **Settings → Domains → Add** `blackmirrorpro.com`, then copy the DNS records Vercel shows into Hostinger (hPanel → Domains → DNS). Replace the `@` A record and the `www` record, delete the old `@` AAAA records, and **keep the MX and SPF (TXT) records** so email keeps working.
+Live at **https://www.blackmirrorpro.com**. `blackmirrorpro.com` and all `http://` addresses redirect there.
 
-When the domain changes, also update the full addresses in `index.html` (structured data and link-preview tags), `public/sitemap.xml` and `public/robots.txt`.
+DNS is at Hostinger (hPanel → Domains → blackmirrorpro.com → DNS records):
+
+| Record | Value | Purpose |
+|---|---|---|
+| A `@` | Vercel's IP (shown in Vercel → Domains) | Bare domain, redirects to `www` |
+| CNAME `www` | `…vercel-dns-017.com` (shown in Vercel → Domains) | The site |
+| MX, SPF TXT | Hostinger mail | **Email: don't change** |
+| TXT `_vercel` (×2) | Vercel verification codes | Can be removed now that both domains are verified |
+
+Domains are managed in the Vercel project's **Domains** page (project menu, not Settings).
+
+If the domain ever changes, update the full addresses in `index.html` (structured data and link-preview tags), `public/sitemap.xml` and `public/robots.txt`.
 
 ## Run it locally
 
