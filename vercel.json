@@ -1,5 +1,12 @@
 {
-  "rewrites": [{ "source": "/((?!.*\\.).*)", "destination": "/index.html" }],
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/services", "destination": "/index.html" },
+    { "source": "/contact", "destination": "/index.html" },
+    { "source": "/careers", "destination": "/index.html" },
+    { "source": "/portal", "destination": "/index.html" },
+    { "source": "/portal/login", "destination": "/index.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",

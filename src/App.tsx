@@ -18,6 +18,41 @@ import { useScrollReveal } from './lib/useScrollReveal';
 import { FILM_SRC } from './data/works';
 
 const THEME_KEY = 'bmp-theme';
+
+// A title and description per page, so each route doesn't present itself as
+// the homepage. index.html holds the homepage values for crawlers that don't
+// run JavaScript.
+const SITE_TITLE = 'Black Mirror Production | Commercials & Brand Films in Multan';
+const SITE_DESCRIPTION =
+  'Commercial production company in Multan, Pakistan. We plan, shoot and deliver TV and social commercials, brand films and brand documentaries.';
+const PAGE_META: Record<string, { title: string; description: string }> = {
+  '/services': {
+    title: 'Video Production Services: DVCs & Documentaries | Black Mirror',
+    description:
+      'DVC commercials, brand documentaries, production documentaries and explainer videos, made by one production team in Multan, Pakistan.',
+  },
+  '/contact': {
+    title: 'Contact Black Mirror Production | Book a Shoot in Multan',
+    description:
+      'Tell us about your commercial, brand film or documentary. Email inquiries@blackmirrorpro.com. Studio hours Monday to Saturday, 09:00 to 19:00.',
+  },
+  '/careers': {
+    title: 'Careers at Black Mirror Production | Join the Crew',
+    description:
+      'Open roles and general applications at Black Mirror Production, a commercial and brand film studio in Multan, Pakistan.',
+  },
+  '/portal/login': {
+    title: 'Client Portal Sign In | Black Mirror Production',
+    description: 'Sign in to the Black Mirror Production client portal.',
+  },
+};
+PAGE_META['/portal'] = PAGE_META['/portal/login'];
+
+const applyPageMeta = (pathname: string) => {
+  const meta = PAGE_META[pathname] ?? { title: SITE_TITLE, description: SITE_DESCRIPTION };
+  document.title = meta.title;
+  document.querySelector('meta[name="description"]')?.setAttribute('content', meta.description);
+};
 const DEFAULT_REEL = FILM_SRC;
 
 const readInitialTheme = (): boolean => {
@@ -52,6 +87,10 @@ const AppContent: React.FC = () => {
   const location = useLocation();
   const isHome = location.pathname === '/';
   useScrollReveal(location.pathname);
+
+  useEffect(() => {
+    applyPageMeta(location.pathname);
+  }, [location.pathname]);
 
   useEffect(() => {
     applyTheme(isDark);
